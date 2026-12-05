@@ -796,7 +796,7 @@ namespace Data_Package_Tool
                             dynamic errorData = JObject.Parse(res.body);
 
                             int retryAfter = errorData.retry_after;
-                            Thread.Sleep(retryAfter * 1000);
+                            await Task.Delay(retryAfter * 1000);
                         }
                         catch (Exception) // Non-json response (cf error?)
                         {
