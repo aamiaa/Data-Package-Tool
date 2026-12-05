@@ -573,6 +573,7 @@ namespace Data_Package_Tool
             await LoadSearchResults();
         }
 
+        private bool imagesLoaded = false;
         private int imagesOffset = 0;
         private int imagesPerPage = 36;
         private int imagesPerRow = 9;
@@ -898,11 +899,15 @@ namespace Data_Package_Tool
         }
 
         private bool AnalyticsWarningShown = false;
-        private void tabControl1_SelectedIndexChanged(object sender, EventArgs e)
+        private async void tabControl1_SelectedIndexChanged(object sender, EventArgs e)
         {
             if (DataPackage.ActivityDataStatus.MissingData == true && tabControl1.SelectedIndex == 3 && !AnalyticsWarningShown)
             {
                 ShowMissingAnalyticsDataWarning();
+            } else if(tabControl1.SelectedIndex == 2 && !imagesLoaded)
+            {
+                imagesLoaded = true;
+                await LoadImages();
             }
         }
 
