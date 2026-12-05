@@ -3,7 +3,11 @@ using Data_Package_Tool.Classes.Parsing;
 using Data_Package_Tool.Helpers;
 using System;
 using System.Diagnostics;
+using System.Drawing;
+using System.IO;
+using System.Net.Http;
 using System.Security.Policy;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace Data_Package_Tool
@@ -29,13 +33,24 @@ namespace Data_Package_Tool
             }
         }
 
-        public void LoadImage()
+        public async Task LoadImageAsync()
         {
+            var client = new HttpClient();
             try
             {
-                imagePb.Load(this.SelectedAttachment.Url);
-            }
-            catch (Exception)
+                /*
+                 * Apparently to load a remote PictureBox image the proper way, first
+                 * you have to turn its bytes into a memory stream, then turn the
+                 * memory stream into an image, and then keep a copy of it via new Bitmap()
+                 * since otherwise the stream would have to be kept open.
+                 * Amazing language.
+                 */
+                var bytes = await client.GetByteArrayAsync(this.SelectedAttachment.Url);
+                using var ms = new MemoryStream(bytes);
+                using var img = Image.FromStream(ms);
+                imagePb.Image?.Dispose();
+                imagePb.Image = new Bitmap(img);
+            } catch (Exception)
             {
                 imagePb.Image = imagePb.ErrorImage;
             }

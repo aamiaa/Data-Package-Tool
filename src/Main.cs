@@ -633,9 +633,7 @@ namespace Data_Package_Tool
                     Parent = imagesPanel,
                 };
 
-                ThreadPool.QueueUserWorkItem(state => pb.LoadImage());
-
-                Application.DoEvents();
+                _ = pb.LoadImageAsync();
             }
 
             imagesNextBtn.Enabled = true;
