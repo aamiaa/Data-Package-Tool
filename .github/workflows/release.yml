@@ -39,10 +39,10 @@ jobs:
 
       - name: Upload artifact
         id: upload-artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: Data-Package-Tool-v${{ steps.set-version.outputs.result }}-${{ github.sha }}
-          path: .\src\bin\Release\net9.0-windows\win-x64\publish\*
+          path: .\src\bin\Release\net9.0-windows\win-x64\publish\Data-Package-Tool.exe
+          archive: false
       
       - name: Create release
         uses: softprops/action-gh-release@v2
