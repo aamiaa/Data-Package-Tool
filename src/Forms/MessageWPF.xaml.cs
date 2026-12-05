@@ -278,7 +278,7 @@ namespace Data_Package_Tool
                             // Strip off variation selector, used by heart emoji for example
                             // https://github.com/twitter/twemoji/blob/d94f4cf793e6d5ca592aa00f58a88f6a4229ad43/scripts/build.js#L347
                             if (!emoji.Contains("\u200D")) {
-                                Regex.Replace(emoji, @"\uFE0F", "");
+                                emoji = Regex.Replace(emoji, @"\uFE0F", "");
                             }
 
                             var codepoints = new List<int>();
