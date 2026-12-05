@@ -97,6 +97,12 @@ namespace Data_Package_Tool
                 case "canary":
                     canaryRb.Checked = true;
                     break;
+                case "development":
+                    developmentRb.Checked = true;
+                    break;
+                case "phoenix":
+                    phoenixRb.Checked = true;
+                    break;
                 case "web_stable":
                     webStableRb.Checked = true;
                     break;
@@ -680,6 +686,14 @@ namespace Data_Package_Tool
             else if (canaryRb.Checked)
             {
                 Properties.Settings.Default.UseDiscordInstance = "canary";
+            }
+            else if (developmentRb.Checked)
+            {
+                Properties.Settings.Default.UseDiscordInstance = "development";
+            }
+            else if (phoenixRb.Checked)
+            {
+                Properties.Settings.Default.UseDiscordInstance = "phoenix";
             }
             else if (webStableRb.Checked)
             {

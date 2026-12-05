@@ -76,6 +76,12 @@ namespace Data_Package_Tool.Classes
                 case "canary":
                     folderName = "DiscordCanary";
                     break;
+                case "development":
+                    folderName = "DiscordDevelopment";
+                    break;
+                case "phoenix":
+                    folderName = "DiscordPhoenix";
+                    break;
                 default:
                     throw new Exception($"Invalid settings value: {instance}");
             }
@@ -86,13 +92,27 @@ namespace Data_Package_Tool.Classes
                 throw new Exception($"Couldn't find Discord folder path for {instance}");
             }
 
+            /*
+             * Electron app follows the path of ex. %localappdata%\DiscordCanary\app-1.0.1390\DiscordCanary.exe
+             * Rust app follows the path of %localappdata%\DiscordPhoenix\app\Discord.exe
+             */
             foreach (var folder in Directory.GetDirectories(path))
             {
-                string exePath = Path.Combine(folder, $"{folderName}.exe");
-                if (new DirectoryInfo(folder).Name.StartsWith("app-") && File.Exists(exePath))
+                string currentFolderName = new DirectoryInfo(folder).Name;
+                if(!currentFolderName.StartsWith("app")) { continue; }
+
+                string[] exePaths =
                 {
-                    Process.Start(exePath, $"--url -- \"discord://-/{url}\"");
-                    return;
+                    Path.Combine(folder, $"{folderName}.exe"),
+                    Path.Combine(folder, "Discord.exe")
+                };
+                foreach (var exePath in exePaths)
+                {
+                    if (File.Exists(exePath))
+                    {
+                        Process.Start(exePath, $"--url -- \"discord://-/{url}\"");
+                        return;
+                    }
                 }
             }
 

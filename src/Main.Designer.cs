@@ -67,6 +67,7 @@ namespace Data_Package_Tool
             dmsTab = new System.Windows.Forms.TabPage();
             elementHost2 = new System.Windows.Forms.Integration.ElementHost();
             settingsTab = new System.Windows.Forms.TabPage();
+            checkForUpdatesCb = new System.Windows.Forms.CheckBox();
             repoLb = new System.Windows.Forms.LinkLabel();
             groupBox2 = new System.Windows.Forms.GroupBox();
             label2 = new System.Windows.Forms.Label();
@@ -74,6 +75,8 @@ namespace Data_Package_Tool
             label1 = new System.Windows.Forms.Label();
             userTokenTb = new System.Windows.Forms.TextBox();
             groupBox1 = new System.Windows.Forms.GroupBox();
+            developmentRb = new System.Windows.Forms.RadioButton();
+            phoenixRb = new System.Windows.Forms.RadioButton();
             webCanaryRb = new System.Windows.Forms.RadioButton();
             webPTBRb = new System.Windows.Forms.RadioButton();
             webStableRb = new System.Windows.Forms.RadioButton();
@@ -86,7 +89,6 @@ namespace Data_Package_Tool
             searchBw = new System.ComponentModel.BackgroundWorker();
             searchTimer = new System.Windows.Forms.Timer(components);
             loadTimer = new System.Windows.Forms.Timer(components);
-            checkForUpdatesCb = new System.Windows.Forms.CheckBox();
             tabControl1.SuspendLayout();
             loadTb.SuspendLayout();
             messagesTab.SuspendLayout();
@@ -467,6 +469,20 @@ namespace Data_Package_Tool
             settingsTab.TabIndex = 3;
             settingsTab.Text = "Settings";
             // 
+            // checkForUpdatesCb
+            // 
+            checkForUpdatesCb.AutoSize = true;
+            checkForUpdatesCb.Checked = true;
+            checkForUpdatesCb.CheckState = System.Windows.Forms.CheckState.Checked;
+            checkForUpdatesCb.ForeColor = System.Drawing.SystemColors.Control;
+            checkForUpdatesCb.Location = new System.Drawing.Point(12, 178);
+            checkForUpdatesCb.Name = "checkForUpdatesCb";
+            checkForUpdatesCb.Size = new System.Drawing.Size(122, 19);
+            checkForUpdatesCb.TabIndex = 4;
+            checkForUpdatesCb.Text = "Check for updates";
+            checkForUpdatesCb.UseVisualStyleBackColor = true;
+            checkForUpdatesCb.CheckedChanged += checkForUpdatesCb_CheckedChanged;
+            // 
             // repoLb
             // 
             repoLb.ActiveLinkColor = System.Drawing.Color.MediumSlateBlue;
@@ -539,6 +555,8 @@ namespace Data_Package_Tool
             // 
             // groupBox1
             // 
+            groupBox1.Controls.Add(developmentRb);
+            groupBox1.Controls.Add(phoenixRb);
             groupBox1.Controls.Add(webCanaryRb);
             groupBox1.Controls.Add(webPTBRb);
             groupBox1.Controls.Add(webStableRb);
@@ -551,10 +569,36 @@ namespace Data_Package_Tool
             groupBox1.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             groupBox1.Name = "groupBox1";
             groupBox1.Padding = new System.Windows.Forms.Padding(4, 3, 4, 3);
-            groupBox1.Size = new System.Drawing.Size(232, 121);
+            groupBox1.Size = new System.Drawing.Size(232, 166);
             groupBox1.TabIndex = 1;
             groupBox1.TabStop = false;
             groupBox1.Text = "Which Discord instance to launch";
+            // 
+            // developmentRb
+            // 
+            developmentRb.AutoSize = true;
+            developmentRb.ForeColor = System.Drawing.SystemColors.Control;
+            developmentRb.Location = new System.Drawing.Point(6, 113);
+            developmentRb.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            developmentRb.Name = "developmentRb";
+            developmentRb.Size = new System.Drawing.Size(96, 19);
+            developmentRb.TabIndex = 8;
+            developmentRb.Text = "Development";
+            developmentRb.UseVisualStyleBackColor = true;
+            developmentRb.CheckedChanged += discordInstanceSettingsChange;
+            // 
+            // phoenixRb
+            // 
+            phoenixRb.AutoSize = true;
+            phoenixRb.ForeColor = System.Drawing.SystemColors.Control;
+            phoenixRb.Location = new System.Drawing.Point(6, 138);
+            phoenixRb.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            phoenixRb.Name = "phoenixRb";
+            phoenixRb.Size = new System.Drawing.Size(67, 19);
+            phoenixRb.TabIndex = 7;
+            phoenixRb.Text = "Phoenix";
+            phoenixRb.UseVisualStyleBackColor = true;
+            phoenixRb.CheckedChanged += discordInstanceSettingsChange;
             // 
             // webCanaryRb
             // 
@@ -575,7 +619,7 @@ namespace Data_Package_Tool
             webPTBRb.Location = new System.Drawing.Point(123, 65);
             webPTBRb.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             webPTBRb.Name = "webPTBRb";
-            webPTBRb.Size = new System.Drawing.Size(90, 19);
+            webPTBRb.Size = new System.Drawing.Size(91, 19);
             webPTBRb.TabIndex = 5;
             webPTBRb.TabStop = true;
             webPTBRb.Text = "Browser PTB";
@@ -628,7 +672,7 @@ namespace Data_Package_Tool
             ptbRb.Location = new System.Drawing.Point(6, 65);
             ptbRb.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             ptbRb.Name = "ptbRb";
-            ptbRb.Size = new System.Drawing.Size(45, 19);
+            ptbRb.Size = new System.Drawing.Size(46, 19);
             ptbRb.TabIndex = 1;
             ptbRb.Text = "PTB";
             ptbRb.UseVisualStyleBackColor = true;
@@ -667,20 +711,6 @@ namespace Data_Package_Tool
             // loadTimer
             // 
             loadTimer.Tick += loadTimer_Tick;
-            // 
-            // checkForUpdatesCb
-            // 
-            checkForUpdatesCb.AutoSize = true;
-            checkForUpdatesCb.Checked = true;
-            checkForUpdatesCb.CheckState = System.Windows.Forms.CheckState.Checked;
-            checkForUpdatesCb.ForeColor = System.Drawing.SystemColors.Control;
-            checkForUpdatesCb.Location = new System.Drawing.Point(12, 139);
-            checkForUpdatesCb.Name = "checkForUpdatesCb";
-            checkForUpdatesCb.Size = new System.Drawing.Size(122, 19);
-            checkForUpdatesCb.TabIndex = 4;
-            checkForUpdatesCb.Text = "Check for updates";
-            checkForUpdatesCb.UseVisualStyleBackColor = true;
-            checkForUpdatesCb.CheckedChanged += checkForUpdatesCb_CheckedChanged;
             // 
             // Main
             // 
@@ -774,6 +804,8 @@ namespace Data_Package_Tool
         private System.Windows.Forms.TextBox userTokenTb;
         private System.Windows.Forms.LinkLabel repoLb;
         private System.Windows.Forms.CheckBox checkForUpdatesCb;
+        private System.Windows.Forms.RadioButton developmentRb;
+        private System.Windows.Forms.RadioButton phoenixRb;
     }
 }
 
