@@ -53,6 +53,7 @@ namespace Data_Package_Tool.Classes
         public List<DAttachment> ImageAttachments { get; private set; } = new List<DAttachment>();
         public List<DAnalyticsGuild> JoinedGuilds { get; private set; } = new List<DAnalyticsGuild>();
         public List<DAnalyticsEvent> AcceptedInvites { get; private set; } = new List<DAnalyticsEvent>();
+        public Dictionary<string, List<string>> ResolvedInvites { get; private set; } = new Dictionary<string, List<string>>();
         public Dictionary<string, string> GuildNamesMap { get; private set; } = new Dictionary<string, string>();
 
         public DateTime CreationTime { get; private set; }
@@ -82,6 +83,21 @@ namespace Data_Package_Tool.Classes
             Status = "",
             Finished = false
         };
+
+        private List<string> GetGuildInvites(string guildId, string? extraInvite)
+        {
+            var invites = new List<string>();
+            if (this.ResolvedInvites.ContainsKey(guildId))
+            {
+                invites = this.ResolvedInvites[guildId].ToList(); // create a copy
+            }
+            if (extraInvite != null)
+            {
+                invites.Add(extraInvite);
+            }
+
+            return invites.Distinct().ToList();
+        }
 
         public void Load(string fileName)
         {
@@ -514,7 +530,7 @@ namespace Data_Package_Tool.Classes
                     {
                         Id = eventData.GuildId,
                         JoinType = "invite",
-                        Invites = new List<string> { eventData.InviteCode },
+                        Invites = GetGuildInvites(eventData.GuildId,eventData.InviteCode),
                         Timestamp = eventData.Timestamp
                     });
                 }
@@ -547,6 +563,7 @@ namespace Data_Package_Tool.Classes
             if (
                 !line.StartsWith("{\"event_type\":\"guild_joined") && !line.StartsWith("{\"event_type\":\"create_guild")
                 && !line.StartsWith("{\"event_type\":\"accepted_instant_invite") && !line.StartsWith("{\"event_type\":\"privacy_control_updated")
+                && !line.StartsWith("{\"event_type\":\"network_action_invite_resolve")
             )
             {
                 return;
@@ -583,7 +600,7 @@ namespace Data_Package_Tool.Classes
                             JoinMethod = eventData.JoinMethod,
                             ApplicationId = eventData.ApplicationId,
                             Location = eventData.Location,
-                            Invites = (eventData.InviteCode != null ? new List<string> { eventData.InviteCode } : new List<string>()),
+                            Invites = GetGuildInvites(eventData.GuildId, eventData.InviteCode),
                             Timestamp = eventData.Timestamp
                         });
                     }
@@ -593,12 +610,19 @@ namespace Data_Package_Tool.Classes
                     {
                         Id = eventData.GuildId,
                         JoinType = "created by you",
-                        Invites = new List<string>(),
+                        Invites = GetGuildInvites(eventData.GuildId, null),
                         Timestamp = eventData.Timestamp
                     });
                     break;
                 case "accepted_instant_invite":
                     if (eventData.GuildId != null) this.AcceptedInvites.Add(eventData);
+                    break;
+                case "network_action_invite_resolve":
+                    if (eventData.GuildId != null)
+                    {
+                        if(!this.ResolvedInvites.ContainsKey(eventData.GuildId)) this.ResolvedInvites[eventData.GuildId] = new List<string>();
+                        this.ResolvedInvites[eventData.GuildId].Add(eventData.InviteCode);
+                    }
                     break;
                 case "privacy_control_updated":
                     // Since this event is only in activity/analytics (aka if we've reached this point then we're 100% processing that file)
