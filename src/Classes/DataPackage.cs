@@ -99,6 +99,63 @@ namespace Data_Package_Tool.Classes
             return invites.Distinct().ToList();
         }
 
+        private class PackageLayout
+        {
+            public string ActivityDir;
+            public string AccountDir;
+            public string MessagesDir;
+            public string ServersDir;
+        }
+
+        // Folder names are localized in packages requested with non-english locale set,
+        // and lowercase in older packages, so we identify folders by their contents instead.
+        private static PackageLayout DetectLayout(ZipArchive zip)
+        {
+            var layout = new PackageLayout();
+            var channelFolderRegex = new Regex(@"^c?\d+$");
+            var guildFolderRegex = new Regex(@"^\d+$");
+            var indexDirs = new List<string>();
+
+            foreach (var entry in zip.Entries)
+            {
+                var parts = entry.FullName.Split("/");
+                if (parts.Length == 2)
+                {
+                    if (parts[1] == "user.json")
+                    {
+                        layout.AccountDir = parts[0];
+                    }
+                    else if (parts[1] == "index.json")
+                    {
+                        indexDirs.Add(parts[0]);
+                    }
+                }
+                else if (parts.Length == 3)
+                {
+                    if (parts[2] == "channel.json" && channelFolderRegex.IsMatch(parts[1]))
+                    {
+                        layout.MessagesDir = parts[0];
+                    }
+                    else if (parts[2] == "guild.json" && guildFolderRegex.IsMatch(parts[1]))
+                    {
+                        layout.ServersDir = parts[0];
+                    }
+                    else if (parts[2].StartsWith("events-") && parts[2].EndsWith(".json"))
+                    {
+                        layout.ActivityDir = parts[0];
+                    }
+                }
+            }
+
+            // Messages/Servers folders without any channel/guild subfolders only have index.json
+            layout.MessagesDir ??= indexDirs.FirstOrDefault(x => x.Equals("messages", StringComparison.OrdinalIgnoreCase));
+            layout.ServersDir ??= indexDirs.FirstOrDefault(x => x.Equals("servers", StringComparison.OrdinalIgnoreCase));
+            layout.MessagesDir ??= indexDirs.FirstOrDefault(x => x != layout.ServersDir);
+            layout.ServersDir ??= indexDirs.FirstOrDefault(x => x != layout.MessagesDir);
+
+            return layout;
+        }
+
         public void Load(string fileName)
         {
             var startTime = DateTime.Now;
@@ -108,16 +165,19 @@ namespace Data_Package_Tool.Classes
             {
                 this.LoadStatus.Max = zip.Entries.Count;
 
+                var layout = DetectLayout(zip);
+
                 // Messages folder is the primary folder this tool needs,
                 // so we check for it in the 1st step.
-                var messagesFile = zip.GetEntry("Messages/index.json") ?? zip.GetEntry("messages/index.json");
+                var messagesFile = layout.MessagesDir == null ? null : zip.GetEntry($"{layout.MessagesDir}/index.json");
                 if(messagesFile == null)
                 {
-                    throw new Exception("Invalid data package: missing messages/index.json");
+                    throw new Exception("Invalid data package: couldn't find the messages folder");
                 }
                 this.CreationTime = messagesFile.LastWriteTime.DateTime;
 
-                var userFile = zip.GetEntry("Account/user.json") ?? zip.GetEntry("account/user.json");
+                var messagesDirPattern = Regex.Escape(layout.MessagesDir);
+                var userFile = layout.AccountDir == null ? null : zip.GetEntry($"{layout.AccountDir}/user.json");
                 if (userFile == null)
                 {
                     // Create a dummy user obj for partial package
@@ -134,7 +194,7 @@ namespace Data_Package_Tool.Classes
                     // Attempt to guess the user id from dm recipients
                     this.LoadStatus.Status = $"Determining user id";
 
-                    var channelRegex = new Regex(@"[mM]essages/(c?\d+)/channel\.json", RegexOptions.Compiled);
+                    var channelRegex = new Regex($@"^{messagesDirPattern}/(c?\d+)/channel\.json$", RegexOptions.Compiled);
                     var potentialIds = new Dictionary<string, int>();
                     int i = 0;
                     foreach (var entry in zip.Entries)
@@ -220,7 +280,7 @@ namespace Data_Package_Tool.Classes
                     channelNamesMap = Newtonsoft.Json.JsonConvert.DeserializeObject<Dictionary<string, string>>(json);
                 }
 
-                var guildsFile = zip.GetEntry("Servers/index.json") ?? zip.GetEntry("servers/index.json");
+                var guildsFile = layout.ServersDir == null ? null : zip.GetEntry($"{layout.ServersDir}/index.json");
                 if(guildsFile != null)
                 {
                     using (var r = new StreamReader(guildsFile.Open()))
@@ -231,8 +291,8 @@ namespace Data_Package_Tool.Classes
                 }
                               
 
-                var messagesRegex = new Regex(@"[mM]essages/(c?(\d+))/messages\.(csv|json)", RegexOptions.Compiled);
-                var avatarRegex = new Regex(@"[aA]ccount/avatar\.[a-z]+", RegexOptions.Compiled);
+                var messagesRegex = new Regex($@"^{messagesDirPattern}/(c?(\d+))/messages\.(csv|json)$", RegexOptions.Compiled);
+                var avatarRegex = layout.AccountDir == null ? null : new Regex($@"^{Regex.Escape(layout.AccountDir)}/avatar\.[a-z]+$", RegexOptions.Compiled);
                 var nameRegex = new Regex(@"^Direct Message with (.+)#(\d{1,4})$", RegexOptions.Compiled);
                 int j = 0;
                 foreach (var entry in zip.Entries)
@@ -249,7 +309,7 @@ namespace Data_Package_Tool.Classes
                         var fileExtension = match.Groups[3].Value;
 
                         DChannel channel;
-                        var channelEntry = zip.GetEntry($"Messages/{folderName}/channel.json") ?? zip.GetEntry($"messages/{folderName}/channel.json");
+                        var channelEntry = zip.GetEntry($"{layout.MessagesDir}/{folderName}/channel.json");
                         using (var rChannel = new StreamReader(channelEntry.Open()))
                         {
                             var json = rChannel.ReadToEnd();
@@ -314,7 +374,7 @@ namespace Data_Package_Tool.Classes
                         this.Channels.Add(channel);
                         this.ChannelsMap[channel.Id] = channel;
                     }
-                    else if (avatarRegex.IsMatch(entry.FullName))
+                    else if (avatarRegex != null && avatarRegex.IsMatch(entry.FullName))
                     {
                         using (var s = entry.Open())
                         {
@@ -369,16 +429,24 @@ namespace Data_Package_Tool.Classes
              * If activity/modeling also isn't present, fallback to activity/reporting.
              */
 
-            var reportingRegex = new Regex(@"[aA]ctivity/reporting/events.+\.json", RegexOptions.Compiled);
-            var modelingRegex = new Regex(@"[aA]ctivity/modeling/events.+\.json", RegexOptions.Compiled);
-            var analyticsRegex = new Regex(@"[aA]ctivity/analytics/events.+\.json", RegexOptions.Compiled);
-
             using (var file = File.OpenRead(fileName))
             using (var zip = new ZipArchive(file, ZipArchiveMode.Read))
             {
                 ZipArchiveEntry reportingFile = null;
                 ZipArchiveEntry modelingFile = null;
                 ZipArchiveEntry analyticsFile = null;
+
+                var activityDir = DetectLayout(zip).ActivityDir;
+                if (activityDir == null) // Partial data package without the activity folder
+                {
+                    this.GuildsLoadStatus.Finished = true;
+                    return;
+                }
+
+                var activityDirPattern = Regex.Escape(activityDir);
+                var reportingRegex = new Regex($@"^{activityDirPattern}/reporting/events.+\.json$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+                var modelingRegex = new Regex($@"^{activityDirPattern}/modeling/events.+\.json$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+                var analyticsRegex = new Regex($@"^{activityDirPattern}/analytics/events.+\.json$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
                 foreach (var entry in zip.Entries)
                 {
@@ -394,7 +462,7 @@ namespace Data_Package_Tool.Classes
                     }
                 }
 
-                if(reportingFile == null) // Partial data package without the activity folder
+                if(reportingFile == null) // Technically it should always be present, but just in case
                 {
                     this.GuildsLoadStatus.Finished = true;
                     return;
