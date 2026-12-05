@@ -42,12 +42,12 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Data-Package-Tool-v${{ steps.set-version.outputs.result }}-${{ github.sha }}
-          path: .\src\bin\Release\net6.0-windows\win-x64\publish\*
+          path: .\src\bin\Release\net9.0-windows\win-x64\publish\*
       
       - name: Create release
         uses: softprops/action-gh-release@v2
         with:
           draft: true
-          files: ./src/bin/Release/net6.0-windows/win-x64/publish/Data-Package-Tool.exe
+          files: ./src/bin/Release/net9.0-windows/win-x64/publish/Data-Package-Tool.exe
           name: Data Package Tool v${{ steps.set-version.outputs.result }}
           token: ${{ secrets.ACCESS_TOKEN }}
