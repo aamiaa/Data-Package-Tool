@@ -57,12 +57,11 @@ namespace Data_Package_Tool
         private void ResetProperties()
         {
             // Reset possibly-changed properties to default, since WPF's virtualization recycles the same controls without restoring their default values
-            rootGrid.Background = new SolidColorBrush(Color.FromArgb(0, 0, 0, 0));
+            // (background and deleteMessageMi are updated by style triggers in the xaml)
             viewUserMi.IsEnabled = false;
             openDMMi.IsEnabled = false;
             copyUserIdMi.IsEnabled = false;
             copyGuildIdMi.IsEnabled = false;
-            deleteMessageMi.IsEnabled = true;
             fetchInfoMi.Visibility = Visibility.Collapsed;
         }
 
@@ -174,18 +173,6 @@ namespace Data_Package_Tool
             // Set content and timestamp
             ParseAndSet(message.Content);
             dateLb.Content = message.Timestamp.ToShortDateString() + " " + message.Timestamp.ToShortTimeString();
-
-            // Add red tint if the message was deleted with mass deleter
-            if (message.IsDeleted)
-            {
-                MarkDeleted();
-            }
-        }
-
-        public void MarkDeleted()
-        {
-            rootGrid.Background = new SolidColorBrush(Color.FromArgb(255, 78, 54, 59));
-            deleteMessageMi.IsEnabled = false;
         }
 
         private void ParseAndSet(string content)
@@ -459,28 +446,6 @@ namespace Data_Package_Tool
             }
         }
 
-        private void Grid_MouseEnter(object sender, MouseEventArgs e)
-        {
-            if(this.Message.IsDeleted)
-            {
-                rootGrid.Background = new SolidColorBrush(Color.FromArgb(255, 73, 51, 55));
-            } else
-            {
-                rootGrid.Background = new SolidColorBrush(Color.FromArgb(255, 46, 48, 53));
-            }
-        }
-
-        private void Grid_MouseLeave(object sender, MouseEventArgs e)
-        {
-            if(this.Message.IsDeleted)
-            {
-                rootGrid.Background = new SolidColorBrush(Color.FromArgb(255, 78, 54, 59));
-            } else
-            {
-                rootGrid.Background = new SolidColorBrush(Color.FromArgb(0, 0, 0, 0));
-            }
-        }
-
         private void viewUserMi_Click(object sender, RoutedEventArgs e)
         {
             if(this.Recipient.IsDeletedUser)
@@ -555,10 +520,7 @@ namespace Data_Package_Tool
 
         private async void deleteMessageMi_Click(object sender, RoutedEventArgs e)
         {
-            if(await Discord.DeleteMessageFlowAsync(this.Message))
-            {
-                this.MarkDeleted();
-            }
+            await Discord.DeleteMessageFlowAsync(this.Message);
         }
 
         // These events have to be used instead of the Loaded event, because the Loaded event is not always fired for recycled items (ex. when maximizing window)
