@@ -59,7 +59,7 @@ namespace Data_Package_Tool
             delayLb.Name = "delayLb";
             delayLb.Size = new System.Drawing.Size(117, 15);
             delayLb.TabIndex = 3;
-            delayLb.Text = "Delete delay: 1500ms";
+            delayLb.Text = "Delete delay: 2000ms";
             // 
             // startBtn
             // 
