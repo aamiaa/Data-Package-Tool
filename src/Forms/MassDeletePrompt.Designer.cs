@@ -47,7 +47,7 @@ namespace Data_Package_Tool
             delayTb.Name = "delayTb";
             delayTb.Size = new System.Drawing.Size(121, 45);
             delayTb.TabIndex = 2;
-            delayTb.Value = 15;
+            delayTb.Value = 20;
             delayTb.Scroll += delayTb_Scroll;
             // 
             // delayLb
@@ -59,7 +59,7 @@ namespace Data_Package_Tool
             delayLb.Name = "delayLb";
             delayLb.Size = new System.Drawing.Size(117, 15);
             delayLb.TabIndex = 3;
-            delayLb.Text = "Delete delay: 1500ms";
+            delayLb.Text = "Delete delay: 2000ms";
             // 
             // startBtn
             // 
@@ -76,7 +76,7 @@ namespace Data_Package_Tool
             // label2
             // 
             label2.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
-            label2.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point);
+            label2.Font = new System.Drawing.Font("Segoe UI", 9F);
             label2.Location = new System.Drawing.Point(14, 29);
             label2.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             label2.Name = "label2";
