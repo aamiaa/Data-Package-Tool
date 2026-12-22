@@ -29,7 +29,7 @@ namespace Data_Package_Tool.Classes.Parsing
         public BitmapImage AvatarImage { get; set; }
         public bool IsPomelo
         {
-            get => this.Discriminator == "0" || this.Discriminator == "0000";
+            get => this.Discriminator == "0" || this.Discriminator == "0000" || this.Discriminator == null;
         }
         public bool IsDeletedUser
         {
