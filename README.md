@@ -22,6 +22,23 @@ You can find various guides and examples under the wiki tab:
 - [Reopening a lost DM](https://github.com/aamiaa/Data-Package-Tool/wiki/Reopening-a-lost-DM)
 - [Searching in a specific server/channel/dm](https://github.com/aamiaa/Data-Package-Tool/wiki/Searching-in-a-specific-server-channel-dm)
 
+## Linux
+The Windows app stays as it is. A separate Avalonia-based Linux build lives in `src-linux/` and reuses the shared parsing code from `src/`.
+
+```sh
+# run from source optionally opening a package directly
+dotnet run --project src-linux/Data-Package-Tool.Linux.csproj -- /path/to/package.zip
+
+# self contained singlee file builds for x64 linux and arm64 linux
+./build-linux.sh
+
+# or just one architecture
+./build-linux.sh linux-x64
+```
+
+The executables are written to `dist/<rid>/Data-Package-Tool-Linux`. They are self contained, so the target machine does not need .NET installed.
+
+
 ## Your Data Safety
 Not trusting a random program with your data package is completely understandable. For this reason, I've ensured the following to make it as comfortable as possible to use this tool:
 - **It works fully offline**. You can unplug your internet or run it in an isolated vm, and it will still work the same, minus the features which require internet connection (e.g. viewing images, reopening dms).

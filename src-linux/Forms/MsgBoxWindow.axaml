@@ -1,0 +1,20 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Data_Package_Tool.Forms.MsgBoxWindow"
+        Width="440" SizeToContent="Height" CanResize="False" CanMinimize="False" CanMaximize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Title="{Binding WindowTitle}">
+  <Grid Margin="18" RowDefinitions="Auto,Auto">
+    <Grid ColumnDefinitions="Auto,*">
+      <TextBlock x:Name="IconText" FontSize="30" VerticalAlignment="Top" Margin="0,0,14,0" />
+      <TextBlock x:Name="MessageText" Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center" MaxWidth="370" />
+    </Grid>
+
+    <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,18,0,0">
+      <Button x:Name="YesButton" Content="Yes" MinWidth="80" Click="YesButton_Click" IsVisible="False" IsDefault="True" />
+      <Button x:Name="NoButton" Content="No" MinWidth="80" Click="NoButton_Click" IsVisible="False" />
+      <Button x:Name="CancelButton" Content="Cancel" MinWidth="80" Click="CancelButton_Click" IsVisible="False" IsCancel="True" />
+      <Button x:Name="OkButton" Content="OK" MinWidth="80" Click="OkButton_Click" IsDefault="True" />
+    </StackPanel>
+  </Grid>
+</Window>

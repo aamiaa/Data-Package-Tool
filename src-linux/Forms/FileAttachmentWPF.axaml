@@ -1,0 +1,14 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Data_Package_Tool.Forms.FileAttachmentWPF">
+  <Border CornerRadius="8" Background="#2B2D31" BorderBrush="#232428" BorderThickness="1"
+          Padding="12,8" HorizontalAlignment="Left" Margin="0,4">
+    <Grid ColumnDefinitions="Auto,*">
+      <Image x:Name="IconImg" Width="30" Height="40" Margin="0,0,12,0" />
+      <StackPanel Grid.Column="1" VerticalAlignment="Center">
+        <TextBlock x:Name="FileNameLb" Foreground="#00A8FC" Cursor="Hand" PointerPressed="FileNameLb_PointerPressed" />
+        <TextBlock x:Name="FileSizeLb" FontSize="11" Foreground="#80848E" />
+      </StackPanel>
+    </Grid>
+  </Border>
+</UserControl>
