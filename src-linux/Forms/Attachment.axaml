@@ -1,0 +1,18 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Data_Package_Tool.Attachment"
+             Width="200" Height="200" Margin="3">
+  <UserControl.ContextMenu>
+    <ContextMenu>
+      <MenuItem x:Name="JumpToMessageMi" Header="Jump to message" Click="JumpToMessageMi_Click" />
+      <MenuItem x:Name="CopyChannelIdMi" Header="Copy channel id" Click="CopyChannelIdMi_Click" />
+      <MenuItem x:Name="CopyGuildIdMi" Header="Copy guild id" Click="CopyGuildIdMi_Click" />
+      <MenuItem x:Name="CopyUserIdMi" Header="Copy user id" Click="CopyUserIdMi_Click" />
+      <MenuItem x:Name="ViewUserMi" Header="View user" Click="ViewUserMi_Click" />
+      <MenuItem x:Name="OpenDmMi" Header="Open dm (SELFBOT)" Click="OpenDmMi_Click" />
+    </ContextMenu>
+  </UserControl.ContextMenu>
+  <Border Background="#232428" ClipToBounds="True">
+    <Image x:Name="ImagePb" Stretch="Uniform" Cursor="Hand" PointerPressed="ImagePb_PointerPressed" />
+  </Border>
+</UserControl>

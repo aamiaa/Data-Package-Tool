@@ -1,0 +1,26 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Data_Package_Tool.App"
+             RequestedThemeVariant="Dark">
+  <Application.Styles>
+    <FluentTheme />
+    <Style Selector="Window">
+      <Setter Property="Background" Value="#313338" />
+      <Setter Property="Foreground" Value="#F2F3F5" />
+      <Setter Property="FontFamily" Value="Inter" />
+    </Style>
+    <Style Selector="TabControl">
+      <Setter Property="Background" Value="#313338" />
+    </Style>
+    <Style Selector="TabItem">
+      <Setter Property="Background" Value="#2B2D31" />
+      <Setter Property="Foreground" Value="#F2F3F5" />
+    </Style>
+    <Style Selector="Button">
+      <Setter Property="CornerRadius" Value="3" />
+    </Style>
+    <Style Selector="TextBlock">
+      <Setter Property="Foreground" Value="#F2F3F5" />
+    </Style>
+  </Application.Styles>
+</Application>

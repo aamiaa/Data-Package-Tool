@@ -1,0 +1,14 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Data_Package_Tool.MassDeletePrompt"
+        Width="400" SizeToContent="Height" CanResize="False" CanMinimize="False" CanMaximize="False"
+        WindowStartupLocation="CenterOwner" Title="Mass Delete">
+  <StackPanel Margin="18" Spacing="12">
+    <TextBlock TextWrapping="Wrap"
+               Text="This will delete every message in the current search results using your user token. You can click the Mass Delete button again to stop." />
+    <TextBlock x:Name="DelayLb" Text="Delay: 2000ms" />
+    <Slider x:Name="DelayTb" Minimum="1" Maximum="50" Value="20" TickFrequency="1" IsSnapToTickEnabled="True"
+            ValueChanged="DelayTb_ValueChanged" />
+    <Button x:Name="StartBtn" Content="Start" HorizontalAlignment="Right" MinWidth="90" Click="StartBtn_Click" />
+  </StackPanel>
+</Window>

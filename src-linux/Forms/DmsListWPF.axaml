@@ -1,0 +1,39 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:Data_Package_Tool.Forms"
+             x:Class="Data_Package_Tool.Forms.DmsListWPF">
+  <UserControl.Styles>
+    <Style Selector="TextBlock.columnLabel">
+      <Setter Property="Foreground" Value="#F2F3F5" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Margin" Value="4,0" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="ListBoxItem">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid RowDefinitions="Auto,*">
+    <Grid Height="30" ColumnDefinitions="0.5*,80,90,0.5*,160" Background="#2B2D31">
+      <TextBlock Grid.Column="0" Text="Name" Classes="columnLabel" PointerPressed="NameLb_PointerPressed" />
+      <TextBlock Grid.Column="1" Text="First DM Date" Classes="columnLabel" PointerPressed="FirstDmDateLb_PointerPressed" />
+      <TextBlock Grid.Column="2" Text="Your Messages" Classes="columnLabel" PointerPressed="YourMessagesLb_PointerPressed" />
+      <TextBlock Grid.Column="3" Text="Note" Classes="columnLabel" PointerPressed="NoteLb_PointerPressed" />
+      <TextBlock Grid.Column="4" Text="Actions" Classes="columnLabel" />
+    </Grid>
+
+    <ListBox x:Name="MainList" Grid.Row="1"
+             ItemsSource="{Binding DirectMessages}"
+             Background="Transparent" BorderThickness="0">
+      <ListBox.ItemTemplate>
+        <DataTemplate>
+          <local:DmWPF />
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </Grid>
+</UserControl>

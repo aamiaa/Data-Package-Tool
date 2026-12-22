@@ -1,0 +1,134 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:Data_Package_Tool"
+        xmlns:forms="using:Data_Package_Tool.Forms"
+        x:Class="Data_Package_Tool.Main"
+        Title="Data Package Tool"
+        Width="1000" Height="700" MinWidth="720" MinHeight="480"
+        Background="#313338">
+  <TabControl x:Name="TabControl1" SelectionChanged="TabControl1_SelectionChanged">
+    <TabItem x:Name="LoadTb" Header="Load Data Package">
+      <Grid Margin="12" RowDefinitions="*,Auto">
+        <TextBlock x:Name="LoadingLb" VerticalAlignment="Center" HorizontalAlignment="Center"
+                   TextAlignment="Center" FontSize="15" Foreground="#DBDEE1" />
+        <StackPanel Grid.Row="1" Spacing="8">
+          <Button x:Name="LoadFileBtn" Content="Load File" HorizontalAlignment="Center" MinWidth="120" Click="LoadFileBtn_Click" />
+          <ProgressBar x:Name="ProgressBar1" IsVisible="False" Height="20" Minimum="0" Maximum="100" />
+        </StackPanel>
+      </Grid>
+    </TabItem>
+
+    <TabItem x:Name="MessagesTab" Header="Messages">
+      <Grid RowDefinitions="Auto,*" Margin="8">
+        <Grid ColumnDefinitions="2*,Auto,Auto,Auto,Auto,Auto,2*" Margin="0,0,0,6">
+          <TextBox x:Name="SearchTb" Watermark="Search messages..." VerticalAlignment="Center" />
+          <Button x:Name="SearchBtn" Grid.Column="1" Content="Search" Margin="6,0,0,0" IsEnabled="False" Click="SearchBtn_Click" />
+          <Button x:Name="SearchOptionsBtn" Grid.Column="2" Content="Options" Margin="6,0,0,0" IsEnabled="False" Click="SearchOptionsBtn_Click" />
+          <Button x:Name="MessagesPrevBtn" Grid.Column="3" Content="&lt;" Margin="6,0,0,0" IsEnabled="False" Click="MessagesPrevBtn_Click" />
+          <Button x:Name="MessagesNextBtn" Grid.Column="4" Content="&gt;" Margin="6,0,0,0" IsEnabled="False" Click="MessagesNextBtn_Click" />
+          <Button x:Name="MassDeleteBtn" Grid.Column="5" Content="Mass Delete" Margin="6,0,0,0" Click="MassDeleteBtn_Click" />
+          <TextBlock x:Name="ResultsCountLb" Grid.Column="6" VerticalAlignment="Center" Margin="10,0,0,0" Foreground="#DBDEE1" />
+        </Grid>
+        <local:MessageListWPF x:Name="MessageList" Grid.Row="1" />
+      </Grid>
+    </TabItem>
+
+    <TabItem x:Name="ImagesTab" Header="Images">
+      <Grid RowDefinitions="Auto,*" Margin="8">
+        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,6">
+          <Button x:Name="ImagesPrevBtn" Content="&lt;" Click="ImagesPrevBtn_Click" />
+          <Button x:Name="ImagesNextBtn" Content="&gt;" Click="ImagesNextBtn_Click" />
+          <TextBlock x:Name="ImagesCountLb" VerticalAlignment="Center" Foreground="#DBDEE1" DoubleTapped="ImagesCountLb_DoubleTapped" />
+        </StackPanel>
+        <ScrollViewer Grid.Row="1">
+          <WrapPanel x:Name="ImagesPanel" Orientation="Horizontal" />
+        </ScrollViewer>
+      </Grid>
+    </TabItem>
+
+    <TabItem x:Name="ServersTab" Header="Servers">
+      <Grid RowDefinitions="Auto,*,Auto" Margin="8">
+        <Grid ColumnDefinitions="90,180,2*,110,110,2*" Background="#2B2D31" Height="30">
+          <TextBlock Text="Date" VerticalAlignment="Center" Margin="4,0" FontWeight="SemiBold" />
+          <TextBlock Grid.Column="1" Text="Guild Id" VerticalAlignment="Center" Margin="4,0" FontWeight="SemiBold" />
+          <TextBlock Grid.Column="2" Text="Guild Name" VerticalAlignment="Center" Margin="4,0" FontWeight="SemiBold" />
+          <TextBlock Grid.Column="3" Text="Join Method" VerticalAlignment="Center" Margin="4,0" FontWeight="SemiBold" />
+          <TextBlock Grid.Column="4" Text="Join Context" VerticalAlignment="Center" Margin="4,0" FontWeight="SemiBold" />
+          <TextBlock Grid.Column="5" Text="Invites" VerticalAlignment="Center" Margin="4,0" FontWeight="SemiBold" />
+        </Grid>
+
+        <ListBox x:Name="ServersLv" Grid.Row="1" Background="Transparent" BorderThickness="0">
+          <ListBox.ContextMenu>
+            <ContextMenu>
+              <MenuItem x:Name="CopyIdToolStripMenuItem" Header="Copy id" Click="CopyIdToolStripMenuItem_Click" />
+              <MenuItem x:Name="CopyInvitesToolStripMenuItem" Header="Copy invites" Click="CopyInvitesToolStripMenuItem_Click" />
+            </ContextMenu>
+          </ListBox.ContextMenu>
+          <ListBox.Styles>
+            <Style Selector="ListBoxItem">
+              <Setter Property="Padding" Value="0" />
+              <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            </Style>
+          </ListBox.Styles>
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <Grid ColumnDefinitions="90,180,2*,110,110,2*" Height="24">
+                <TextBlock Text="{Binding Date}" VerticalAlignment="Center" Margin="4,0" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="1" Text="{Binding Id}" VerticalAlignment="Center" Margin="4,0" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="2" Text="{Binding Name}" VerticalAlignment="Center" Margin="4,0" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="3" Text="{Binding JoinType}" VerticalAlignment="Center" Margin="4,0" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="4" Text="{Binding Location}" VerticalAlignment="Center" Margin="4,0" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="5" Text="{Binding Invites}" VerticalAlignment="Center" Margin="4,0" TextTrimming="CharacterEllipsis" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+
+        <StackPanel x:Name="ServersStatusPanel" Grid.Row="2" Orientation="Horizontal" Spacing="8" IsVisible="False" Margin="0,6,0,0">
+          <TextBlock x:Name="ServersStatusLb" Text="Loading..." VerticalAlignment="Center" />
+          <ProgressBar x:Name="ServersPb" Width="400" Height="16" Minimum="0" Maximum="100" />
+        </StackPanel>
+      </Grid>
+    </TabItem>
+
+    <TabItem x:Name="DmsTab" Header="Direct Messages">
+      <forms:DmsListWPF x:Name="DmsList" />
+    </TabItem>
+
+    <TabItem x:Name="SettingsTab" Header="Settings">
+      <ScrollViewer>
+        <Grid Margin="12" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto">
+          <Border BorderBrush="#3F4147" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,8,8">
+            <StackPanel Spacing="4">
+              <TextBlock Text="Which Discord instance to launch" FontWeight="SemiBold" Margin="0,0,0,6" />
+              <RadioButton x:Name="DefaultRb" GroupName="discordInstance" Content="Default" Checked="DiscordInstanceSettingsChange" />
+              <RadioButton x:Name="StableRb" GroupName="discordInstance" Content="Stable" Checked="DiscordInstanceSettingsChange" />
+              <RadioButton x:Name="PtbRb" GroupName="discordInstance" Content="PTB" Checked="DiscordInstanceSettingsChange" />
+              <RadioButton x:Name="CanaryRb" GroupName="discordInstance" Content="Canary" Checked="DiscordInstanceSettingsChange" />
+              <RadioButton x:Name="DevelopmentRb" GroupName="discordInstance" Content="Development" Checked="DiscordInstanceSettingsChange" />
+              <RadioButton x:Name="PhoenixRb" GroupName="discordInstance" Content="Phoenix" Checked="DiscordInstanceSettingsChange" />
+              <RadioButton x:Name="WebStableRb" GroupName="discordInstance" Content="Browser Stable" Checked="DiscordInstanceSettingsChange" />
+              <RadioButton x:Name="WebPtbRb" GroupName="discordInstance" Content="Browser PTB" Checked="DiscordInstanceSettingsChange" />
+              <RadioButton x:Name="WebCanaryRb" GroupName="discordInstance" Content="Browser Canary" Checked="DiscordInstanceSettingsChange" />
+            </StackPanel>
+          </Border>
+
+          <Border Grid.Column="1" BorderBrush="#3F4147" BorderThickness="1" CornerRadius="6" Padding="12" Margin="8,0,0,8">
+            <StackPanel Spacing="6">
+              <TextBlock Text="Tokens required to use some functions" FontWeight="SemiBold" Margin="0,0,0,6" />
+              <TextBlock Text="User token:" />
+              <TextBox x:Name="UserTokenTb" TextChanged="UserTokenTb_TextChanged" PasswordChar="•" />
+              <TextBlock Text="Bot token:" Margin="0,6,0,0" />
+              <TextBox x:Name="BotTokenTb" TextChanged="BotTokenTb_TextChanged" PasswordChar="•" />
+            </StackPanel>
+          </Border>
+
+          <CheckBox x:Name="CheckForUpdatesCb" Grid.Row="1" Content="Check for updates" IsChecked="True"
+                    Checked="CheckForUpdatesCb_Changed" Unchecked="CheckForUpdatesCb_Changed" Margin="4,8" />
+          <Button x:Name="RepoLb" Grid.Row="2" Content="Github Repo" HorizontalAlignment="Right"
+                  Background="Transparent" Foreground="#6495ED" Padding="0" Click="RepoLb_Click" />
+        </Grid>
+      </ScrollViewer>
+    </TabItem>
+  </TabControl>
+</Window>

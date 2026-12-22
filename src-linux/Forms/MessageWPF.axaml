@@ -1,0 +1,54 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Data_Package_Tool.MessageWPF">
+  <UserControl.Styles>
+    <Style Selector="Border.root">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Border.root:pointerover">
+      <Setter Property="Background" Value="#2E3035" />
+    </Style>
+    <Style Selector="Border.root.deleted">
+      <Setter Property="Background" Value="#4E363B" />
+    </Style>
+    <Style Selector="Border.root.deleted:pointerover">
+      <Setter Property="Background" Value="#493337" />
+    </Style>
+  </UserControl.Styles>
+
+  <UserControl.ContextMenu>
+    <ContextMenu>
+      <MenuItem x:Name="GoToMessageMi" Header="Go to message" Click="GoToMessageMi_Click" />
+      <MenuItem x:Name="ViewUserMi" Header="View user" IsEnabled="False" Click="ViewUserMi_Click" />
+      <MenuItem x:Name="OpenDMMi" Header="Open dm (SELFBOT)" IsEnabled="False" Click="OpenDMMi_Click" />
+      <Separator />
+      <MenuItem x:Name="CopyMessageMi" Header="Copy message" Click="CopyMessageMi_Click" />
+      <MenuItem x:Name="CopyUserIdMi" Header="Copy user id" IsEnabled="False" Click="CopyUserIdMi_Click" />
+      <MenuItem x:Name="CopyMessageIdMi" Header="Copy message id" Click="CopyMessageIdMi_Click" />
+      <MenuItem x:Name="CopyChannelIdMi" Header="Copy channel id" Click="CopyChannelIdMi_Click" />
+      <MenuItem x:Name="CopyGuildIdMi" Header="Copy guild id" IsEnabled="False" Click="CopyGuildIdMi_Click" />
+      <MenuItem x:Name="ViewInGuildsTab" Header="View server in Servers tab" IsEnabled="False" Click="ViewInGuildsTab_Click" />
+      <Separator />
+      <MenuItem x:Name="DeleteMessageMi" Header="Delete message (SELFBOT)" Click="DeleteMessageMi_Click" />
+      <MenuItem x:Name="FetchInfoMi" Header="Fetch info (SELFBOT)" IsVisible="False" Click="FetchInfoMi_Click" />
+    </ContextMenu>
+  </UserControl.ContextMenu>
+
+  <Border x:Name="RootGrid" Classes="root" Padding="8,6">
+    <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="Auto,*">
+      <Border Grid.RowSpan="3" Width="40" Height="40" CornerRadius="20" ClipToBounds="True" VerticalAlignment="Top" Margin="0,4,10,0">
+        <Image x:Name="AvatarImg" Stretch="UniformToFill" />
+      </Border>
+
+      <Grid Grid.Column="1" ColumnDefinitions="Auto,Auto,*">
+        <TextBlock x:Name="UsernameLb" FontSize="16" Foreground="#F2F3F5" FontWeight="SemiBold" />
+        <TextBlock x:Name="DateLb" Grid.Column="1" FontSize="13" Foreground="#949BA4" Margin="8,0,0,0" VerticalAlignment="Bottom" />
+        <TextBlock x:Name="MetadataLb" Grid.Column="2" FontSize="13" Foreground="#949BA4" Margin="12,0,0,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Bottom" />
+      </Grid>
+
+      <SelectableTextBlock x:Name="ContentLb" Grid.Row="1" Grid.Column="1" TextWrapping="Wrap" Foreground="#DBDEE1" FontSize="15" Margin="0,2,0,0" />
+
+      <StackPanel x:Name="AttachmentsPanel" Grid.Row="2" Grid.Column="1" Spacing="4" Margin="0,4,0,0" />
+    </Grid>
+  </Border>
+</UserControl>

@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Data_Package_Tool</RootNamespace>
+    <AssemblyName>Data-Package-Tool-Linux</AssemblyName>
+    <Version>1.4.1</Version>
+    <Nullable>disable</Nullable>
+    <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
+    <ApplicationIcon>Assets/icon.ico</ApplicationIcon>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.24" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.24" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.24" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.24" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="../src/Classes/DRequest.cs" Link="Shared/DRequest.cs" />
+    <Compile Include="../src/Classes/Parsing/DAnalyticsEvent.cs" Link="Shared/Parsing/DAnalyticsEvent.cs" />
+    <Compile Include="../src/Classes/Parsing/DAnalyticsGuild.cs" Link="Shared/Parsing/DAnalyticsGuild.cs" />
+    <Compile Include="../src/Classes/Parsing/DAttachment.cs" Link="Shared/Parsing/DAttachment.cs" />
+    <Compile Include="../src/Classes/Parsing/DChannel.cs" Link="Shared/Parsing/DChannel.cs" />
+    <Compile Include="../src/Classes/Parsing/DMessage.cs" Link="Shared/Parsing/DMessage.cs" />
+    <Compile Include="../src/Classes/Parsing/DPartialGuild.cs" Link="Shared/Parsing/DPartialGuild.cs" />
+    <Compile Include="../src/Classes/Parsing/DRelationship.cs" Link="Shared/Parsing/DRelationship.cs" />
+    <Compile Include="../src/Helpers/Consts.cs" Link="Shared/Consts.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets/**" />
+  </ItemGroup>
+</Project>

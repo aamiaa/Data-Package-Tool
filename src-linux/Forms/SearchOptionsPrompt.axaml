@@ -1,0 +1,92 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Data_Package_Tool.SearchOptionsPrompt"
+        Width="680" Height="640" MinWidth="600" MinHeight="480"
+        WindowStartupLocation="CenterOwner" Title="Search Options">
+  <Grid Margin="16" RowDefinitions="*,Auto">
+    <ScrollViewer>
+      <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+        <!-- Search mode -->
+        <Border Grid.Row="0" Grid.Column="0" BorderBrush="#3F4147" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,8,8">
+          <StackPanel Spacing="6">
+            <TextBlock Text="Search mode" FontWeight="SemiBold" />
+            <RadioButton x:Name="ExactMatchRb" GroupName="searchMode" Content="Exact match" Checked="MarkChanged" />
+            <RadioButton x:Name="WordsMatchRb" GroupName="searchMode" Content="Match words" Checked="MarkChanged" />
+            <RadioButton x:Name="RegexMatchRb" GroupName="searchMode" Content="Regex" Checked="MarkChanged" />
+          </StackPanel>
+        </Border>
+
+        <!-- Sort order -->
+        <Border Grid.Row="0" Grid.Column="1" BorderBrush="#3F4147" BorderThickness="1" CornerRadius="6" Padding="12" Margin="8,0,0,8">
+          <StackPanel Spacing="6">
+            <TextBlock Text="Sort order" FontWeight="SemiBold" />
+            <ComboBox x:Name="SortOrderCmb" HorizontalAlignment="Stretch" SelectionChanged="MarkChanged" />
+          </StackPanel>
+        </Border>
+
+        <!-- Channel filters -->
+        <Border Grid.Row="1" Grid.Column="0" BorderBrush="#3F4147" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,8,8,8">
+          <StackPanel Spacing="6">
+            <TextBlock Text="Exclude from search" FontWeight="SemiBold" />
+            <CheckBox x:Name="ExcludeGuildsCb" Content="Server messages" Checked="MarkChanged" Unchecked="MarkChanged" />
+            <CheckBox x:Name="ExcludeDmsCb" Content="Direct messages" Checked="MarkChanged" Unchecked="MarkChanged" />
+            <CheckBox x:Name="ExcludeGroupDmsCb" Content="Group DMs" Checked="MarkChanged" Unchecked="MarkChanged" />
+            <CheckBox x:Name="ExcludeDeletedCb" Content="Deleted messages" Checked="MarkChanged" Unchecked="MarkChanged" />
+          </StackPanel>
+        </Border>
+
+        <!-- Content filters -->
+        <Border Grid.Row="1" Grid.Column="1" BorderBrush="#3F4147" BorderThickness="1" CornerRadius="6" Padding="12" Margin="8,8,0,8">
+          <StackPanel Spacing="6">
+            <TextBlock Text="Only messages with" FontWeight="SemiBold" />
+            <CheckBox x:Name="HasImageCb" Content="Images" Checked="MarkChanged" Unchecked="MarkChanged" />
+            <CheckBox x:Name="HasVideoCb" Content="Videos" Checked="MarkChanged" Unchecked="MarkChanged" />
+            <CheckBox x:Name="HasFileCb" Content="Files" Checked="MarkChanged" Unchecked="MarkChanged" />
+            <CheckBox x:Name="CaseSensitiveCb" Content="Case sensitive search" Checked="MarkChanged" Unchecked="MarkChanged" />
+          </StackPanel>
+        </Border>
+
+        <!-- Dates -->
+        <Border Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" BorderBrush="#3F4147" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,8,0,8">
+          <StackPanel Spacing="8">
+            <TextBlock Text="Date range" FontWeight="SemiBold" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <CheckBox x:Name="BeforeDateCb" Content="Before" Checked="BeforeDateCb_CheckedChanged" Unchecked="BeforeDateCb_CheckedChanged" VerticalAlignment="Center" />
+              <DatePicker x:Name="BeforeDateDtp" Width="200" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <CheckBox x:Name="AfterDateCb" Content="After" Checked="AfterDateCb_CheckedChanged" Unchecked="AfterDateCb_CheckedChanged" VerticalAlignment="Center" />
+              <DatePicker x:Name="AfterDateDtp" Width="200" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- Excluded ids -->
+        <Border Grid.Row="3" Grid.Column="0" BorderBrush="#3F4147" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,8,8,8">
+          <StackPanel Spacing="6">
+            <TextBlock Text="Excluded channel/server ids" FontWeight="SemiBold" />
+            <ListBox x:Name="ExcludedIdsLb" Height="120" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button x:Name="AddBtn" Content="Add" Click="AddBtn_Click" />
+              <Button x:Name="RemoveBtn" Content="Remove" Click="RemoveBtn_Click" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- Whitelist ids -->
+        <Border Grid.Row="3" Grid.Column="1" BorderBrush="#3F4147" BorderThickness="1" CornerRadius="6" Padding="12" Margin="8,8,0,8">
+          <StackPanel Spacing="6">
+            <TextBlock Text="Only these channel/server ids" FontWeight="SemiBold" />
+            <ListBox x:Name="WhitelistIdsLb" Height="120" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button x:Name="AddWhitelistBtn" Content="Add" Click="AddWhitelistBtn_Click" />
+              <Button x:Name="RemoveWhitelistBtn" Content="Remove" Click="RemoveWhitelistBtn_Click" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </ScrollViewer>
+
+    <Button Grid.Row="1" x:Name="SaveBtn" Content="Save" MinWidth="100" HorizontalAlignment="Right" Margin="0,12,0,0" Click="SaveBtn_Click" />
+  </Grid>
+</Window>

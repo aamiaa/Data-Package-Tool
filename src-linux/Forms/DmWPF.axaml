@@ -1,0 +1,48 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Data_Package_Tool.Forms.DmWPF" Height="76">
+  <UserControl.Styles>
+    <Style Selector="Border.hoverRow">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Border.hoverRow:pointerover">
+      <Setter Property="Background" Value="#3A3C42" />
+    </Style>
+  </UserControl.Styles>
+
+  <UserControl.ContextMenu>
+    <ContextMenu>
+      <MenuItem x:Name="CopyUserIdMi" Header="Copy user id" Click="CopyUserIdMi_Click" />
+      <MenuItem x:Name="CopyChannelIdMi" Header="Copy channel id" Click="CopyChannelIdMi_Click" />
+      <MenuItem x:Name="CopyNoteMi" Header="Copy note" Click="CopyNoteMi_Click" />
+      <MenuItem x:Name="ViewUserMi" Header="View user" Click="ViewUserMi_Click" />
+    </ContextMenu>
+  </UserControl.ContextMenu>
+
+  <Border Classes="hoverRow">
+    <Grid ColumnDefinitions="0.5*,80,90,0.5*,160">
+      <Grid Grid.Column="0">
+        <Border CornerRadius="20" HorizontalAlignment="Left" VerticalAlignment="Center" Width="40" Height="40" Margin="8,0,0,0" ClipToBounds="True">
+          <Image Source="{Binding Avatar}" Stretch="UniformToFill" />
+        </Border>
+        <TextBlock Text="{Binding Username}" HorizontalAlignment="Left" Margin="58,18,4,0" VerticalAlignment="Top" Foreground="#F2F3F5" FontSize="16" TextTrimming="CharacterEllipsis" />
+        <TextBlock Text="{Binding UserId}" HorizontalAlignment="Left" Margin="58,0,4,15" VerticalAlignment="Bottom" Foreground="#949BA4" FontSize="13" TextTrimming="CharacterEllipsis" />
+      </Grid>
+
+      <TextBlock Grid.Column="1" Text="{Binding Date}" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#F2F3F5" FontSize="14" />
+      <TextBlock Grid.Column="2" Text="{Binding MessagesCount}" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#F2F3F5" FontSize="14" />
+      <TextBlock Grid.Column="3" Text="{Binding Note}" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#F2F3F5" FontSize="14" TextTrimming="CharacterEllipsis" />
+
+      <Grid Grid.Column="4">
+        <Button x:Name="FetchBtn" Content="Fetch info" IsVisible="{Binding CanFetch}"
+                HorizontalAlignment="Right" Margin="0,0,80,0" Width="70" Height="32"
+                Background="#5865F2" Foreground="#F2F3F5" FontSize="12" BorderThickness="0"
+                Click="FetchBtn_Click" />
+        <Button x:Name="OpenDmBtn" Content="Open DM"
+                HorizontalAlignment="Right" Margin="0,0,8,0" Width="70" Height="32"
+                Background="#5865F2" Foreground="#F2F3F5" FontSize="12" BorderThickness="0"
+                Click="OpenDmBtn_Click" />
+      </Grid>
+    </Grid>
+  </Border>
+</UserControl>
