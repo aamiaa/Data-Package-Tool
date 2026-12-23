@@ -186,6 +186,7 @@ namespace Data_Package_Tool
                 if (item[1] == guildId)
                 {
                     tabControl1.SelectedItem = serversTab;
+                    tabControl1.UpdateLayout();
 
                     serversLv.SelectedItem = item;
                     serversLv.ScrollIntoView(item, null);
