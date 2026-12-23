@@ -328,8 +328,12 @@ namespace Data_Package_Tool
                     img.MaxHeight = 300;
                     img.Stretch = Stretch.Uniform;
                     img.StretchDirection = StretchDirection.DownOnly;
-                    img.Cursor = new Cursor(StandardCursorType.Hand);
-                    img.Tapped += (s, e) =>
+
+                    var panel = new Panel();
+                    panel.Background = Brushes.Transparent;
+                    panel.Cursor = new Cursor(StandardCursorType.Hand);
+                    panel.Children.Add(img);
+                    panel.Tapped += (s, e) =>
                     {
                         Process.Start(new ProcessStartInfo
                         {
@@ -338,9 +342,9 @@ namespace Data_Package_Tool
                         });
                     };
 
-                    var inlineContainer = new InlineUIContainer(img)
+                    var inlineContainer = new InlineUIContainer(panel)
                     {
-                        BaselineAlignment = BaselineAlignment.Center,
+                        BaselineAlignment = BaselineAlignment.Center
                     };
                     contentLb.Inlines.Add(inlineContainer);
 
@@ -350,7 +354,7 @@ namespace Data_Package_Tool
                     }
                     else
                     {
-                        _ = LoadAttachmentAsync(inlineContainer, img, attachment);
+                        _ = LoadAttachmentAsync(panel, img, attachment);
                     }
                 } else
                 {
@@ -387,7 +391,7 @@ namespace Data_Package_Tool
             img.Source = bitmap;
         }
 
-        private static async Task LoadAttachmentAsync(InlineUIContainer container, Image img, DAttachment attachment)
+        private static async Task LoadAttachmentAsync(Panel panel, Image img, DAttachment attachment)
         {
             var loadingAnim = new GifImage
             {
@@ -396,7 +400,7 @@ namespace Data_Package_Tool
                 Height = 50
             };
             RenderOptions.SetBitmapBlendingMode(loadingAnim, BitmapBlendingMode.Screen);
-            container.Child = loadingAnim;
+            panel.Children.Add(loadingAnim);
 
             try
             {
@@ -404,7 +408,7 @@ namespace Data_Package_Tool
                 Discord.AttachmentsCache[attachment.Id] = bitmap;
 
                 img.Source = bitmap;
-                container.Child = img;
+                panel.Children.Remove(loadingAnim);
             }
             catch (Exception) { }
         }
@@ -418,7 +422,7 @@ namespace Data_Package_Tool
             foreach (var inline in contentLb.Inlines)
             {
                 end += inline is Run run ? run.Text.Length : 1;
-                if (hit.TextPosition < end) return inline as Hyperlink;
+                if (hit.CharacterHit.FirstCharacterIndex < end) return inline as Hyperlink;
             }
 
             return null;
