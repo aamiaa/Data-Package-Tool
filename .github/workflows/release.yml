@@ -37,17 +37,28 @@ jobs:
       - name: Publish
         run: dotnet publish -p:PublishSingleFile=true -p:Version=${{ steps.set-version.outputs.result }} -r win-x64 -c Release --no-self-contained
 
+      - name: Publish Linux
+        run: dotnet publish -p:PublishSingleFile=true -p:Version=${{ steps.set-version.outputs.result }} -r linux-x64 -c Release --no-self-contained
+
       - name: Upload artifact
         id: upload-artifact
         uses: actions/upload-artifact@v7
         with:
-          path: .\src\bin\Release\net9.0-windows\win-x64\publish\Data-Package-Tool.exe
+          path: .\src\bin\Release\net9.0\win-x64\publish\Data-Package-Tool.exe
+          archive: false
+
+      - name: Upload Linux artifact
+        uses: actions/upload-artifact@v7
+        with:
+          path: .\src\bin\Release\net9.0\linux-x64\publish\Data-Package-Tool
           archive: false
       
       - name: Create release
         uses: softprops/action-gh-release@v2
         with:
           draft: true
-          files: ./src/bin/Release/net9.0-windows/win-x64/publish/Data-Package-Tool.exe
+          files: |
+            ./src/bin/Release/net9.0/win-x64/publish/Data-Package-Tool.exe
+            ./src/bin/Release/net9.0/linux-x64/publish/Data-Package-Tool
           name: Data Package Tool v${{ steps.set-version.outputs.result }}
           token: ${{ secrets.ACCESS_TOKEN }}
