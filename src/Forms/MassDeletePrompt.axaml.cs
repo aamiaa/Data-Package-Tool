@@ -1,11 +1,12 @@
-﻿using Data_Package_Tool.Classes;
+﻿using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Interactivity;
+using Data_Package_Tool.Classes;
 using Data_Package_Tool.Helpers;
-using System;
-using System.Windows.Forms;
 
 namespace Data_Package_Tool
 {
-    public partial class MassDeletePrompt : Form
+    public partial class MassDeletePrompt : Window
     {
         public bool DialogSuccess = false;
         public MassDeletePrompt()
@@ -13,21 +14,21 @@ namespace Data_Package_Tool
             InitializeComponent();
         }
 
-        private void delayTb_Scroll(object sender, EventArgs e)
+        private void delayTb_Scroll(object sender, RangeBaseValueChangedEventArgs e)
         {
-            delayLb.Text = $"Delay: {delayTb.Value * 100}ms";
+            delayLb.Text = $"Delay: {GetDelay()}ms";
         }
 
-        private void startBtn_Click(object sender, EventArgs e)
+        private async void startBtn_Click(object sender, RoutedEventArgs e)
         {
             if (Discord.UserToken == null)
             {
-                Util.MsgBoxErr(Consts.MissingTokenError);
+                await Util.MsgBoxErr(Consts.MissingTokenError);
                 return;
             }
             if (!Discord.ValidateToken(Discord.UserToken, Main.DataPackage.User.Id))
             {
-                Util.MsgBoxErr(Consts.InvalidTokenError);
+                await Util.MsgBoxErr(Consts.InvalidTokenError);
                 return;
             }
 
@@ -37,7 +38,7 @@ namespace Data_Package_Tool
 
         public int GetDelay()
         {
-            return delayTb.Value * 100;
+            return (int)delayTb.Value * 100;
         }
     }
 }

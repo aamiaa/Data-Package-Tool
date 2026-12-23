@@ -1,0 +1,79 @@
+﻿<Window x:Class="Data_Package_Tool.SearchOptionsPrompt"
+        xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Search Options"
+        Width="540"
+        SizeToContent="Height"
+        CanResize="False"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        Loaded="FiltersPrompt_Load"
+        Closing="SearchOptionsPrompt_FormClosing"
+        KeyDown="SearchOptionsPrompt_KeyDown">
+    <Grid Margin="12" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="12">
+        <Grid Grid.ColumnSpan="2" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="32">
+            <StackPanel>
+                <TextBlock Text="Search type:"/>
+                <RadioButton x:Name="exactMatchRb" Content="Exact match"/>
+                <RadioButton x:Name="wordsMatchRb" Content="Words match"/>
+                <RadioButton x:Name="regexMatchRb" Content="Regex match"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1">
+                <TextBlock Text="Exclusions:"/>
+                <CheckBox x:Name="excludeGuildsCb" Content="Exclude guild channels"/>
+                <CheckBox x:Name="excludeDmsCb" Content="Exclude dm channels"/>
+                <CheckBox x:Name="excludeGroupDmsCb" Content="Exclude group dm channels"/>
+                <CheckBox x:Name="excludeDeletedCb" Content="Exclude deleted messages"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <TextBlock Text="Filters:"/>
+                <CheckBox x:Name="hasImageCb" Content="Has image"/>
+                <CheckBox x:Name="hasVideoCb" Content="Has video"/>
+                <CheckBox x:Name="hasFileCb" Content="Has other file"/>
+            </StackPanel>
+        </Grid>
+        <CheckBox x:Name="caseSensitiveCb" Grid.Row="1" Content="CaSe sEnSiTiVe search"/>
+        <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="8">
+            <TextBlock Text="Sort order:" VerticalAlignment="Center"/>
+            <ComboBox x:Name="sortOrderCmb" Width="150">
+                <ComboBoxItem Content="Newest to oldest"/>
+                <ComboBoxItem Content="Oldest to newest"/>
+            </ComboBox>
+        </StackPanel>
+        <StackPanel Grid.Row="2" Grid.Column="0" Spacing="4">
+            <CheckBox x:Name="beforeDateCb" Content="Before this date:" IsCheckedChanged="beforeDateCb_CheckedChanged"/>
+            <StackPanel x:Name="beforeDatePanel" Orientation="Horizontal" Spacing="4" IsEnabled="False">
+                <CalendarDatePicker x:Name="beforeDateDtp" Width="110"/>
+                <TimePicker x:Name="beforeTimeDtp" MinWidth="0" Width="130" ClockIdentifier="24HourClock" UseSeconds="True"/>
+            </StackPanel>
+        </StackPanel>
+        <StackPanel Grid.Row="2" Grid.Column="1" Spacing="4">
+            <CheckBox x:Name="afterDateCb" Content="After this date:" IsCheckedChanged="afterDateCb_CheckedChanged"/>
+            <StackPanel x:Name="afterDatePanel" Orientation="Horizontal" Spacing="4" IsEnabled="False">
+                <CalendarDatePicker x:Name="afterDateDtp" Width="110"/>
+                <TimePicker x:Name="afterTimeDtp" MinWidth="0" Width="130" ClockIdentifier="24HourClock" UseSeconds="True"/>
+            </StackPanel>
+        </StackPanel>
+        <StackPanel Grid.Row="3" Grid.Column="0" Spacing="4">
+            <TextBlock Text="Exclude specific channels/guilds ids:"/>
+            <Grid ColumnDefinitions="*,Auto">
+                <ListBox x:Name="excludedIdsLb" Height="94"/>
+                <StackPanel Grid.Column="1" Margin="6,0,0,0" Spacing="6">
+                    <Button Content="+" Width="24" Click="addBtn_Click"/>
+                    <Button Content="-" Width="24" Click="removeBtn_Click"/>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+        <StackPanel Grid.Row="3" Grid.Column="1" Spacing="4">
+            <TextBlock Text="Search only in specific channels/guilds ids:"/>
+            <Grid ColumnDefinitions="*,Auto">
+                <ListBox x:Name="whitelistIdsLb" Height="94"/>
+                <StackPanel Grid.Column="1" Margin="6,0,0,0" Spacing="6">
+                    <Button Content="+" Width="24" Click="addWhitelistBtn_Click"/>
+                    <Button Content="-" Width="24" Click="removeWhitelistBtn_Click"/>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+        <Button x:Name="saveBtn" Grid.Row="4" Grid.ColumnSpan="2" Content="Save" MinWidth="75" HorizontalAlignment="Center" IsDefault="True" Click="saveBtn_Click"/>
+    </Grid>
+</Window>

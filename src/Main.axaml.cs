@@ -1,68 +1,56 @@
-﻿using Data_Package_Tool.Classes;
+﻿using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform;
+using Avalonia.Platform.Storage;
+using Avalonia.Threading;
+using Data_Package_Tool.Classes;
 using Data_Package_Tool.Classes.Parsing;
-using Data_Package_Tool.Forms;
 using Data_Package_Tool.Helpers;
-using Microsoft.VisualBasic;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Configuration;
-using System.Data;
-using System.Drawing;
-using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Text.RegularExpressions;
-using System.Threading;
 using System.Threading.Tasks;
-using System.Windows.Forms;
-using System.Windows.Media.Imaging;
 using System.Diagnostics;
 
 namespace Data_Package_Tool
 {
-    public partial class Main : Form
+    public partial class Main : Window
     {
         public static DataPackage DataPackage = new DataPackage();
 
         private static readonly int MaxSearchResults = 500;
+
+        private readonly ObservableCollection<string[]> Servers = new();
+        private readonly DispatcherTimer loadTimer = new() { Interval = TimeSpan.FromMilliseconds(100) };
+        private readonly DispatcherTimer searchTimer = new() { Interval = TimeSpan.FromMilliseconds(100) };
+        private readonly DispatcherTimer massDeleteTimer = new();
+        private readonly BackgroundWorker searchBw = new();
 
         public Main()
         {
             InitializeComponent();
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
 
-            // Initialize ElementHost.Child, since .NET Core's WinForms Designer:tm: doesn't support it
-            elementHost1.Child = new MessageListWPF();
-            elementHost2.Child = new DmsListWPF();
+            loadTimer.Tick += loadTimer_Tick;
+            searchTimer.Tick += searchTimer_Tick;
+            massDeleteTimer.Tick += massDeleteTimer_Tick;
+            searchBw.DoWork += searchBw_DoWork;
+            searchBw.RunWorkerCompleted += searchBw_RunWorkerCompleted;
+            serversLv.ItemsSource = Servers;
+            tabControl1.SelectionChanged += tabControl1_SelectedIndexChanged;
 
             for (int i = 0; i <= 5; i++)
             {
-                var stream = new MemoryStream();
-                ((Bitmap)Properties.Resources.ResourceManager.GetObject($"DefaultAvatar{i}")).Save(stream, System.Drawing.Imaging.ImageFormat.Png);
-
-                var img = new BitmapImage();
-                img.BeginInit();
-                img.StreamSource = stream;
-                img.CacheOption = BitmapCacheOption.OnLoad;
-                img.EndInit();
-
-                Discord.DefaultAvatars.Add(img);
-            }
-
-            {
-                var stream = new MemoryStream();
-                Properties.Resources.LoadingAnim.Save(stream, System.Drawing.Imaging.ImageFormat.Gif);
-
-                var img = new BitmapImage();
-                img.BeginInit();
-                img.StreamSource = stream;
-                img.CacheOption = BitmapCacheOption.OnLoad;
-                img.EndInit();
-
-                Discord.LoadingAnim = img;
+                Discord.DefaultAvatars.Add(new Bitmap(AssetLoader.Open(new Uri($"avares://Data-Package-Tool/Resources/{i}.png"))));
             }
 
             // Persist settings across program versions
@@ -86,40 +74,40 @@ namespace Data_Package_Tool
             switch (Properties.Settings.Default.UseDiscordInstance)
             {
                 case "default":
-                    defaultRb.Checked = true;
+                    defaultRb.IsChecked = true;
                     break;
                 case "stable":
-                    stableRb.Checked = true;
+                    stableRb.IsChecked = true;
                     break;
                 case "ptb":
-                    ptbRb.Checked = true;
+                    ptbRb.IsChecked = true;
                     break;
                 case "canary":
-                    canaryRb.Checked = true;
+                    canaryRb.IsChecked = true;
                     break;
                 case "development":
-                    developmentRb.Checked = true;
+                    developmentRb.IsChecked = true;
                     break;
                 case "phoenix":
-                    phoenixRb.Checked = true;
+                    phoenixRb.IsChecked = true;
                     break;
                 case "web_stable":
-                    webStableRb.Checked = true;
+                    webStableRb.IsChecked = true;
                     break;
                 case "web_ptb":
-                    webPTBRb.Checked = true;
+                    webPTBRb.IsChecked = true;
                     break;
                 case "web_canary":
-                    webCanaryRb.Checked = true;
+                    webCanaryRb.IsChecked = true;
                     break;
             }
 
-            checkForUpdatesCb.Checked = Properties.Settings.Default.CheckForUpdates;
+            checkForUpdatesCb.IsChecked = Properties.Settings.Default.CheckForUpdates;
         }
 
         private async void Main_Load(object sender, EventArgs e)
         {
-            this.Text += " v" + Application.ProductVersion;
+            this.Title += " v" + Program.Version;
 
             if (Properties.Settings.Default.CheckForUpdates)
             {
@@ -127,9 +115,9 @@ namespace Data_Package_Tool
                 {
                     if (await Program.CheckForUpdates())
                     {
-                        this.Text += " (Update Available)";
+                        this.Title += " (Update Available)";
 
-                        var result = Util.MsgBoxInfo("A new version is available. Would you like to open the download page now?", "Data Package Tool", MessageBoxButtons.YesNo);
+                        var result = await Util.MsgBoxInfo("A new version is available. Would you like to open the download page now?", "Data Package Tool", MessageBoxButtons.YesNo);
                         if (result == DialogResult.Yes)
                         {
                             Process.Start(new ProcessStartInfo
@@ -149,7 +137,7 @@ namespace Data_Package_Tool
             var dmChannels = DataPackage.Channels.Where(x => x.IsDM()).OrderByDescending(o => Int64.Parse(o.Id)).ToList();
             var duplicateChannelsMap = new Dictionary<string, DChannel>();
 
-            tabControl1.TabPages[4].Text = $"Direct Messages - {dmChannels.Count}";
+            dmsTab.Header = $"Direct Messages - {dmChannels.Count}";
 
             foreach (var dmChannel in dmChannels)
             {
@@ -164,15 +152,15 @@ namespace Data_Package_Tool
                 duplicateChannelsMap[recipientId] = dmChannel;
             }
 
-            ((DmsListWPF)elementHost2.Child).DisplayMessages(DataPackage.User, dmChannels);
+            dmsList.DisplayMessages(DataPackage.User, dmChannels);
         }
 
         private void LoadJoinedGuilds()
         {
             var isMissingData = DataPackage.ActivityDataStatus.MissingData == true;
-            tabControl1.TabPages[3].Text = $"Servers - {DataPackage.JoinedGuilds.Count}{(isMissingData ? "+" : "")}";
+            serversTab.Header = $"Servers - {DataPackage.JoinedGuilds.Count}{(isMissingData ? "+" : "")}";
 
-            serversLv.Items.Clear();
+            Servers.Clear();
             foreach (var guild in DataPackage.JoinedGuilds)
             {
                 string guildName = "";
@@ -182,8 +170,7 @@ namespace Data_Package_Tool
                 }
 
                 string[] values = { guild.Timestamp.ToShortDateString(), guild.Id, guildName, guild.JoinType, guild.Location, String.Join(", ", guild.Invites) };
-                var lvItem = new ListViewItem(values);
-                serversLv.Items.Add(lvItem);
+                Servers.Add(values);
             }
 
             if (isMissingData && tabControl1.SelectedIndex == 3 && !this.AnalyticsWarningShown)
@@ -192,59 +179,64 @@ namespace Data_Package_Tool
             }
         }
 
-        public void JumpToGuild(string guildId)
+        public async void JumpToGuild(string guildId)
         {
-            for (int i = 0; i < serversLv.Items.Count; i++)
+            foreach (var item in Servers)
             {
-                var item = serversLv.Items[i];
-                if (item.SubItems[1].Text == guildId)
+                if (item[1] == guildId)
                 {
-                    tabControl1.SelectTab(3);
+                    tabControl1.SelectedItem = serversTab;
+                    tabControl1.UpdateLayout();
 
-                    serversLv.SelectedIndices.Clear();
-                    item.Selected = true;
-                    serversLv.EnsureVisible(i);
+                    serversLv.SelectedItem = item;
+                    serversLv.ScrollIntoView(item, null);
                     return;
                 }
             }
 
-            Util.MsgBoxErr("Server could not be found in your joined servers list (bug?)");
+            await Util.MsgBoxErr("Server could not be found in your joined servers list (bug?)");
         }
 
         private void ToggleSearchOptions(bool enabled)
         {
-            searchBtn.Enabled = enabled;
-            searchTb.Enabled = enabled;
-            searchOptionsBtn.Enabled = enabled;
-            messagesPrevBtn.Enabled = enabled;
-            messagesNextBtn.Enabled = enabled;
+            searchBtn.IsEnabled = enabled;
+            searchTb.IsEnabled = enabled;
+            searchOptionsBtn.IsEnabled = enabled;
+            messagesPrevBtn.IsEnabled = enabled;
+            messagesNextBtn.IsEnabled = enabled;
         }
 
-        private void loadFileBtn_Click(object sender, EventArgs e)
+        private async void loadFileBtn_Click(object sender, RoutedEventArgs e)
         {
-            if (openFileDialog1.ShowDialog() == DialogResult.OK)
+            var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
             {
-                loadFileBtn.Hide();
-                progressBar1.Show();
+                FileTypeFilter = new[] { new FilePickerFileType("Discord Package files") { Patterns = new[] { "*.zip" } } }
+            });
+            if (files.Count > 0)
+            {
+                string fileName = files[0].TryGetLocalPath();
+
+                loadFileBtn.IsVisible = false;
+                progressBar1.IsVisible = true;
 
                 Task task = new Task(() =>
                 {
                     try
                     {
-                        DataPackage.Load(openFileDialog1.FileName);
+                        DataPackage.Load(fileName);
                     }
                     catch (Exception ex)
                     {
-                        BeginInvoke((MethodInvoker)delegate
+                        Dispatcher.UIThread.Post(async () =>
                         {
-                            loadFileBtn.Show();
-                            progressBar1.Hide();
+                            loadFileBtn.IsVisible = true;
+                            progressBar1.IsVisible = false;
 
-                            Util.MsgBoxErr($"An error occurred:\n\n{ex.ToString()}");
+                            await Util.MsgBoxErr($"An error occurred:\n\n{ex.ToString()}");
                         });
                     }
                 });
-                task.ContinueWith(t =>
+                _ = task.ContinueWith(async t =>
                 {
                     foreach (var messageId in Properties.Settings.Default.DeletedMessageIDs)
                     {
@@ -256,28 +248,28 @@ namespace Data_Package_Tool
                     loadingLb.Text = DataPackage.LoadStatus.Status;
                     progressBar1.Value = progressBar1.Maximum;
 
-                    searchBtn.Enabled = true;
-                    messagesPrevBtn.Enabled = true;
-                    messagesNextBtn.Enabled = true;
+                    searchBtn.IsEnabled = true;
+                    messagesPrevBtn.IsEnabled = true;
+                    messagesNextBtn.IsEnabled = true;
 
                     if (DataPackage.UsesUnsignedCDNLinks)
                     {
-                        Util.MsgBoxWarn("This data package was created before Discord's attachment url signing!\n\nIf you want to be able to view images and other attachments, please enter a bot token in the settings tab.");
+                        await Util.MsgBoxWarn("This data package was created before Discord's attachment url signing!\n\nIf you want to be able to view images and other attachments, please enter a bot token in the settings tab.");
                     }
                 }, TaskScheduler.FromCurrentSynchronizationContext());
 
                 var guildsTask = new Task(() =>
                 {
-                    DataPackage.LoadGuilds(openFileDialog1.FileName);
+                    DataPackage.LoadGuilds(fileName);
                 });
-                guildsTask.ContinueWith(t =>
+                _ = guildsTask.ContinueWith(t =>
                 {
                     LoadJoinedGuilds();
 
-                    serversStatusStrip.Visible = false;
+                    serversStatusStrip.IsVisible = false;
                 }, TaskScheduler.FromCurrentSynchronizationContext());
 
-                serversStatusStrip.Visible = true;
+                serversStatusStrip.IsVisible = true;
                 task.Start();
                 guildsTask.Start();
 
@@ -309,7 +301,7 @@ namespace Data_Package_Tool
             Discord.AttachmentsCache.Clear();
             GC.Collect();
 
-            ((MessageListWPF)elementHost1.Child).Clear();
+            messagesList.Clear();
             var msgsToShow = LastSearchResults.Skip(SearchResultsOffset).Take(MaxSearchResults).ToList();
 
             // Refresh attachments on the current page, if possible
@@ -334,28 +326,28 @@ namespace Data_Package_Tool
                 }
             }
 
-            ((MessageListWPF)elementHost1.Child).DisplayMessages(msgsToShow);
+            messagesList.DisplayMessages(msgsToShow);
             resultsCountLb.Text = $"{SearchResultsOffset + 1}-{Math.Min(SearchResultsOffset + MaxSearchResults, LastSearchResults.Count)} of {LastSearchResults.Count}";
 
             ToggleSearchOptions(true);
         }
-        private void searchBtn_Click(object sender, EventArgs e)
+        private async void searchBtn_Click(object sender, RoutedEventArgs e)
         {
             if (Properties.Settings.Default.SearchMode == "regex")
             {
                 try
                 {
-                    new Regex(searchTb.Text);
+                    new Regex(searchTb.Text ?? "");
                 }
                 catch (Exception ex)
                 {
-                    Util.MsgBoxErr($"Invalid regex: {ex.Message}");
+                    await Util.MsgBoxErr($"Invalid regex: {ex.Message}");
                     return;
                 }
             }
 
             ToggleSearchOptions(false);
-            ((MessageListWPF)elementHost1.Child).Clear();
+            messagesList.Clear();
 
             LastSearchResults = new List<DMessage>();
             SearchResultsOffset = 0;
@@ -364,13 +356,13 @@ namespace Data_Package_Tool
             Discord.AttachmentsCache.Clear();
             GC.Collect();
 
-            searchBw.RunWorkerAsync();
+            searchBw.RunWorkerAsync(searchTb.Text ?? "");
             searchTimer.Start();
         }
 
         private void searchBw_DoWork(object sender, DoWorkEventArgs e)
         {
-            var searchText = searchTb.Text;
+            var searchText = (string)e.Argument;
             int count = 0;
 
             // Optimization - precompile regex and reuse it
@@ -556,7 +548,7 @@ namespace Data_Package_Tool
             return count;
         }
 
-        private async void messagesPrevBtn_Click(object sender, EventArgs e)
+        private async void messagesPrevBtn_Click(object sender, RoutedEventArgs e)
         {
             if (SearchResultsOffset - MaxSearchResults < 0) return;
 
@@ -564,7 +556,7 @@ namespace Data_Package_Tool
             await LoadSearchResults();
         }
 
-        private async void messagesNextBtn_Click(object sender, EventArgs e)
+        private async void messagesNextBtn_Click(object sender, RoutedEventArgs e)
         {
             if (LastSearchResults.Count <= MaxSearchResults) return;
             if (SearchResultsOffset + MaxSearchResults > LastSearchResults.Count) return;
@@ -576,8 +568,6 @@ namespace Data_Package_Tool
         private bool imagesLoaded = false;
         private int imagesOffset = 0;
         private int imagesPerPage = 36;
-        private int imagesPerRow = 9;
-        private int imageSquareSize = 200;
         private async Task LoadImages()
         {
             if (DataPackage.ImageAttachments.Count == 0)
@@ -586,19 +576,20 @@ namespace Data_Package_Tool
                 return;
             }
 
-            imagesNextBtn.Enabled = false;
-            imagesPrevBtn.Enabled = false;
+            imagesNextBtn.IsEnabled = false;
+            imagesPrevBtn.IsEnabled = false;
 
-            if (imagesOffset < 0) imagesOffset = 0;
             if (imagesOffset >= DataPackage.ImageAttachments.Count || imagesOffset + imagesPerPage >= DataPackage.ImageAttachments.Count) imagesOffset = DataPackage.ImageAttachments.Count - imagesPerPage;
+            if (imagesOffset < 0) imagesOffset = 0;
+
+            var images = DataPackage.ImageAttachments.Skip(imagesOffset).Take(imagesPerPage).ToList();
 
             // Refresh images on the current page
             if (DataPackage.UsesUnsignedCDNLinks)
             {
                 var needRefreshing = new List<DAttachment>();
-                for (int i = 0; i < imagesPerPage; i++)
+                foreach (var attachment in images)
                 {
-                    var attachment = DataPackage.ImageAttachments[imagesOffset + i];
                     if (!attachment.IsSigned)
                     {
                         needRefreshing.Add(attachment);
@@ -612,54 +603,41 @@ namespace Data_Package_Tool
                 }
             }
 
-            imagesPanel.Controls.Clear();
-            imagesCountLb.Text = $"{imagesOffset + 1}-{imagesOffset + imagesPerPage} of {DataPackage.ImageAttachments.Count}";
+            imagesPanel.Children.Clear();
+            imagesCountLb.Text = $"{imagesOffset + 1}-{imagesOffset + images.Count} of {DataPackage.ImageAttachments.Count}";
 
-            for (int i = 0; i < imagesPerPage; i++)
+            foreach (var attachment in images)
             {
-                var loc = new Point(3, 3);
-                if (imagesPanel.Controls.Count > 0)
-                {
-                    var last = (Attachment)imagesPanel.Controls[imagesPanel.Controls.Count - 1];
-                    loc = new Point(imagesPanel.Controls.Count % imagesPerRow == 0 ? 3 : last.Location.X + last.Size.Width + 6, imagesPanel.Controls.Count % imagesPerRow == 0 ? last.Location.Y + imageSquareSize + 44 : last.Location.Y);
-                }
-
-                var attachment = DataPackage.ImageAttachments[imagesOffset + i];
-
-                var pb = new Attachment(attachment)
-                {
-                    Size = new Size(imageSquareSize, imageSquareSize),
-                    Location = loc,
-                    Parent = imagesPanel,
-                };
+                var pb = new Attachment(attachment);
+                imagesPanel.Children.Add(pb);
 
                 _ = pb.LoadImageAsync();
             }
 
-            imagesNextBtn.Enabled = true;
-            imagesPrevBtn.Enabled = true;
+            imagesNextBtn.IsEnabled = true;
+            imagesPrevBtn.IsEnabled = true;
         }
-        private async void imagesNextBtn_Click(object sender, EventArgs e)
+        private async void imagesNextBtn_Click(object sender, RoutedEventArgs e)
         {
-            if (imagesPanel.Controls.Count > 0)
+            if (imagesPanel.Children.Count > 0)
             {
                 imagesOffset += imagesPerPage;
             }
             await LoadImages();
         }
 
-        private async void imagesPrevBtn_Click(object sender, EventArgs e)
+        private async void imagesPrevBtn_Click(object sender, RoutedEventArgs e)
         {
-            if (imagesPanel.Controls.Count > 0)
+            if (imagesPanel.Children.Count > 0)
             {
                 imagesOffset -= imagesPerPage;
             }
             await LoadImages();
         }
 
-        private async void imagesCountLb_DoubleClick(object sender, EventArgs e)
+        private async void imagesCountLb_DoubleClick(object sender, TappedEventArgs e)
         {
-            var offset = Interaction.InputBox("Enter the offset number", "Prompt");
+            var offset = await InputBox.Show("Enter the offset number", "Prompt");
             try
             {
                 imagesOffset = Int32.Parse(offset);
@@ -668,41 +646,41 @@ namespace Data_Package_Tool
             catch (Exception) { }
         }
 
-        private void discordInstanceSettingsChange(object sender, EventArgs e)
+        private void discordInstanceSettingsChange(object sender, RoutedEventArgs e)
         {
-            if (defaultRb.Checked)
+            if (defaultRb.IsChecked == true)
             {
                 Properties.Settings.Default.UseDiscordInstance = "default";
             }
-            else if (stableRb.Checked)
+            else if (stableRb.IsChecked == true)
             {
                 Properties.Settings.Default.UseDiscordInstance = "stable";
             }
-            else if (ptbRb.Checked)
+            else if (ptbRb.IsChecked == true)
             {
                 Properties.Settings.Default.UseDiscordInstance = "ptb";
             }
-            else if (canaryRb.Checked)
+            else if (canaryRb.IsChecked == true)
             {
                 Properties.Settings.Default.UseDiscordInstance = "canary";
             }
-            else if (developmentRb.Checked)
+            else if (developmentRb.IsChecked == true)
             {
                 Properties.Settings.Default.UseDiscordInstance = "development";
             }
-            else if (phoenixRb.Checked)
+            else if (phoenixRb.IsChecked == true)
             {
                 Properties.Settings.Default.UseDiscordInstance = "phoenix";
             }
-            else if (webStableRb.Checked)
+            else if (webStableRb.IsChecked == true)
             {
                 Properties.Settings.Default.UseDiscordInstance = "web_stable";
             }
-            else if (webPTBRb.Checked)
+            else if (webPTBRb.IsChecked == true)
             {
                 Properties.Settings.Default.UseDiscordInstance = "web_ptb";
             }
-            else if (webCanaryRb.Checked)
+            else if (webCanaryRb.IsChecked == true)
             {
                 Properties.Settings.Default.UseDiscordInstance = "web_canary";
             }
@@ -711,33 +689,33 @@ namespace Data_Package_Tool
         }
 
         private int MassDeleteIdx = 0;
-        private async void massDeleteBtn_Click(object sender, EventArgs e)
+        private async void massDeleteBtn_Click(object sender, RoutedEventArgs e)
         {
-            if (massDeleteTimer.Enabled == true)
+            if (massDeleteTimer.IsEnabled)
             {
                 massDeleteTimer.Stop();
-                massDeleteBtn.Text = "Mass Delete";
-                searchTb.Enabled = true;
-                searchBtn.Enabled = true;
+                massDeleteBtn.Content = "Mass Delete";
+                searchTb.IsEnabled = true;
+                searchBtn.IsEnabled = true;
                 return;
             }
 
             if (LastSearchResults == null || LastSearchResults.Count == 0)
             {
-                Util.MsgBoxErr("You need to search for something first!");
+                await Util.MsgBoxErr("You need to search for something first!");
                 return;
             }
 
             var prompt = new MassDeletePrompt();
-            prompt.ShowDialog();
+            await prompt.ShowDialog(this);
             if (prompt.DialogSuccess)
             {
                 MassDeleteIdx = 0;
-                massDeleteTimer.Interval = prompt.GetDelay();
+                massDeleteTimer.Interval = TimeSpan.FromMilliseconds(prompt.GetDelay());
 
-                searchTb.Enabled = false;
-                searchBtn.Enabled = false;
-                massDeleteBtn.Text = "Click to stop";
+                searchTb.IsEnabled = false;
+                searchBtn.IsEnabled = false;
+                massDeleteBtn.Content = "Click to stop";
 
                 await DHeaders.Init();
                 massDeleteTimer.Start();
@@ -753,11 +731,11 @@ namespace Data_Package_Tool
             {
                 if (MassDeleteIdx >= LastSearchResults.Count)
                 {
-                    massDeleteBtn.Text = "Mass Delete";
-                    searchTb.Enabled = true;
-                    searchBtn.Enabled = true;
+                    massDeleteBtn.Content = "Mass Delete";
+                    searchTb.IsEnabled = true;
+                    searchBtn.IsEnabled = true;
 
-                    Util.MsgBoxInfo("Mass Delete Finished!");
+                    await Util.MsgBoxInfo("Mass Delete Finished!");
                     return;
                 }
 
@@ -799,7 +777,7 @@ namespace Data_Package_Tool
                         }
                         catch (Exception) // Non-json response (cf error?)
                         {
-                            Util.MsgBoxErr($"Unknown ratelimit error.");
+                            await Util.MsgBoxErr($"Unknown ratelimit error.");
                             return;
                         }
                         break;
@@ -818,14 +796,14 @@ namespace Data_Package_Tool
                                 case 50083: // Thread archived
                                     break;
                                 default:
-                                    Util.MsgBoxErr($"Discord error ({errorCode}): {errorMsg}");
+                                    await Util.MsgBoxErr($"Discord error ({errorCode}): {errorMsg}");
                                     return;
                             }
 
                         }
                         catch (Exception)
                         {
-                            Util.MsgBoxErr($"Request error: {res.response.StatusCode} {res.body}");
+                            await Util.MsgBoxErr($"Request error: {res.response.StatusCode} {res.body}");
                             return;
                         }
                         break;
@@ -833,37 +811,37 @@ namespace Data_Package_Tool
             }
             catch (Exception ex)
             {
-                Util.MsgBoxErr($"Request error: {ex.Message}");
+                await Util.MsgBoxErr($"Request error: {ex.Message}");
             }
 
             massDeleteTimer.Start();
         }
 
-        private void copyIdToolStripMenuItem_Click(object sender, EventArgs e)
+        private async void copyIdToolStripMenuItem_Click(object sender, RoutedEventArgs e)
         {
-            if (serversLv.SelectedItems.Count == 0) return;
+            if (serversLv.SelectedItem == null) return;
 
-            string guildId = serversLv.SelectedItems[0].SubItems[1].Text;
-            Clipboard.SetText(guildId);
+            string guildId = ((string[])serversLv.SelectedItem)[1];
+            await Util.CopyText(guildId);
         }
 
-        private void copyInvitesToolStripMenuItem_Click(object sender, EventArgs e)
+        private async void copyInvitesToolStripMenuItem_Click(object sender, RoutedEventArgs e)
         {
-            if (serversLv.SelectedItems.Count == 0) return;
+            if (serversLv.SelectedItem == null) return;
 
-            string invites = serversLv.SelectedItems[0].SubItems[5].Text;
-            Clipboard.SetText(invites);
+            string invites = ((string[])serversLv.SelectedItem)[5];
+            await Util.CopyText(invites);
         }
 
-        private void searchOptionsBtn_Click(object sender, EventArgs e)
+        private async void searchOptionsBtn_Click(object sender, RoutedEventArgs e)
         {
             var prompt = new SearchOptionsPrompt();
-            prompt.ShowDialog();
+            await prompt.ShowDialog(this);
         }
 
-        private void userTokenTb_TextChanged(object sender, EventArgs e)
+        private void userTokenTb_TextChanged(object sender, TextChangedEventArgs e)
         {
-            string token = userTokenTb.Text.Trim();
+            string token = (userTokenTb.Text ?? "").Trim();
             if (token != "")
             {
                 Discord.UserToken = token;
@@ -874,9 +852,9 @@ namespace Data_Package_Tool
             }
         }
 
-        private void botTokenTb_TextChanged(object sender, EventArgs e)
+        private void botTokenTb_TextChanged(object sender, TextChangedEventArgs e)
         {
-            string token = botTokenTb.Text.Trim();
+            string token = (botTokenTb.Text ?? "").Trim();
             if (token != "")
             {
                 Discord.BotToken = token;
@@ -887,7 +865,7 @@ namespace Data_Package_Tool
             }
         }
 
-        private void repoLb_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+        private void repoLb_LinkClicked(object sender, TappedEventArgs e)
         {
             Process.Start(new ProcessStartInfo
             {
@@ -897,7 +875,7 @@ namespace Data_Package_Tool
         }
 
         private bool AnalyticsWarningShown = false;
-        private async void tabControl1_SelectedIndexChanged(object sender, EventArgs e)
+        private async void tabControl1_SelectedIndexChanged(object sender, SelectionChangedEventArgs e)
         {
             if (DataPackage.ActivityDataStatus.MissingData == true && tabControl1.SelectedIndex == 3 && !AnalyticsWarningShown)
             {
@@ -909,26 +887,26 @@ namespace Data_Package_Tool
             }
         }
 
-        private void ShowMissingAnalyticsDataWarning()
+        private async void ShowMissingAnalyticsDataWarning()
         {
             this.AnalyticsWarningShown = true;
             switch (DataPackage.ActivityDataStatus.Status)
             {
                 case AnalyticsStatus.DisabledNow:
-                    Util.MsgBoxWarn("It seems like your Discord account has analytics disabled.\nSince disabling analytics deletes past events in your package, the Servers tab will be limited to around past 6 months!");
+                    await Util.MsgBoxWarn("It seems like your Discord account has analytics disabled.\nSince disabling analytics deletes past events in your package, the Servers tab will be limited to around past 6 months!");
                     break;
                 case AnalyticsStatus.DisabledBefore:
-                    Util.MsgBoxWarn($"It seems like you've disabled analytics on your Discord account in the past.\nSince disabling analytics deletes past events in your package, the Servers tab will be limited to the date when you've re-enabled analytics, that is {((DateTime)DataPackage.ActivityDataStatus.CutoffDate).ToShortDateString()}.");
+                    await Util.MsgBoxWarn($"It seems like you've disabled analytics on your Discord account in the past.\nSince disabling analytics deletes past events in your package, the Servers tab will be limited to the date when you've re-enabled analytics, that is {((DateTime)DataPackage.ActivityDataStatus.CutoffDate).ToShortDateString()}.");
                     break;
                 case AnalyticsStatus.PartiallyDisabledNow:
-                    Util.MsgBoxWarn($"It seems like you have some analytics disabled on your Discord account.\nSince disabling analytics deletes past events in your package, the Servers tab might show info from a limited time span!");
+                    await Util.MsgBoxWarn($"It seems like you have some analytics disabled on your Discord account.\nSince disabling analytics deletes past events in your package, the Servers tab might show info from a limited time span!");
                     break;
             }
         }
 
-        private void checkForUpdatesCb_CheckedChanged(object sender, EventArgs e)
+        private void checkForUpdatesCb_CheckedChanged(object sender, RoutedEventArgs e)
         {
-            Properties.Settings.Default.CheckForUpdates = checkForUpdatesCb.Checked;
+            Properties.Settings.Default.CheckForUpdates = checkForUpdatesCb.IsChecked == true;
             Properties.Settings.Default.Save();
         }
     }

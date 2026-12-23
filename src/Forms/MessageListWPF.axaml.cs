@@ -1,14 +1,12 @@
-﻿using Data_Package_Tool.Classes.Parsing;
-using System;
+﻿using Avalonia.Controls;
+using Data_Package_Tool.Classes.Parsing;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Windows;
-using System.Windows.Controls;
 
 namespace Data_Package_Tool
 {
     /// <summary>
-    /// Interaction logic for MessageListWPF.xaml
+    /// Interaction logic for MessageListWPF.axaml
     /// </summary>
     public partial class MessageListWPF : UserControl
     {
@@ -31,7 +29,7 @@ namespace Data_Package_Tool
                 Messages.Add(msg);
             }
 
-            mainList.ScrollIntoView(messages[0]);
+            mainList.ScrollIntoView(0);
         }
     }
 }

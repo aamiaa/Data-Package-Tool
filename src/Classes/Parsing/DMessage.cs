@@ -14,7 +14,6 @@ namespace Data_Package_Tool.Classes.Parsing
         public List<DAttachment> Attachments { get; } = new List<DAttachment>();
         public DChannel Channel { get; set; }
 
-        // Raises PropertyChanged so bound WPF views (ex. MessageWPF) update when this is set from WinForms code
         private bool _isDeleted = false;
         public bool IsDeleted
         {

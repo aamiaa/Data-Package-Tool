@@ -1,0 +1,18 @@
+﻿<Window x:Class="Data_Package_Tool.InputBox"
+        xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="350"
+        SizeToContent="Height"
+        CanResize="False"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        Opened="InputBox_Opened">
+    <StackPanel Margin="16" Spacing="8">
+        <TextBlock x:Name="promptLb" TextWrapping="Wrap"/>
+        <TextBox x:Name="inputTb"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,8,0,0">
+            <Button Content="OK" MinWidth="75" IsDefault="True" Click="okBtn_Click"/>
+            <Button Content="Cancel" MinWidth="75" IsCancel="True" Click="cancelBtn_Click"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

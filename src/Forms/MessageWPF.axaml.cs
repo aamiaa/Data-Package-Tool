@@ -1,45 +1,45 @@
-﻿using Data_Package_Tool.Classes;
+﻿using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Documents;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Labs.Gif;
+using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using Data_Package_Tool.Classes;
 using Data_Package_Tool.Classes.Parsing;
 using Data_Package_Tool.Forms;
 using Data_Package_Tool.Helpers;
-using Microsoft.VisualBasic;
-using Microsoft.VisualBasic.ApplicationServices;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.IO;
 using System.Linq;
 using System.Net;
-using System.Net.Cache;
 using System.Net.Http;
-using System.Security.Policy;
 using System.Text.RegularExpressions;
-using System.Threading;
-using System.Threading.Channels;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using WpfAnimatedGif;
+using System.Threading.Tasks;
 
 namespace Data_Package_Tool
 {
     /// <summary>
-    /// Interaction logic for MessageWPF.xaml
+    /// Interaction logic for MessageWPF.axaml
     /// </summary>
     public partial class MessageWPF : UserControl
     {
         public DMessage Message
         {
-            get { return (DMessage)GetValue(MessageProperty); }
+            get { return GetValue(MessageProperty); }
             set { SetValue(MessageProperty, value); }
         }
 
-        public static readonly DependencyProperty MessageProperty =
-            DependencyProperty.Register("Message", typeof(DMessage), typeof(MessageWPF), new PropertyMetadata(null, new PropertyChangedCallback(OnMessageChanged)));
+        public static readonly StyledProperty<DMessage> MessageProperty =
+            AvaloniaProperty.Register<MessageWPF, DMessage>(nameof(Message));
 
+        private class Hyperlink : Run
+        {
+            public string Url { get; set; }
+        }
+        private Hyperlink HoveredLink;
 
         private DUser Recipient;
 
@@ -56,13 +56,13 @@ namespace Data_Package_Tool
 
         private void ResetProperties()
         {
-            // Reset possibly-changed properties to default, since WPF's virtualization recycles the same controls without restoring their default values
-            // (background and deleteMessageMi are updated by style triggers in the xaml)
+            // Reset possibly-changed properties to default, since Avalonia's virtualization recycles the same controls without restoring their default values
+            // (background and deleteMessageMi are updated by bindings in the axaml)
             viewUserMi.IsEnabled = false;
             openDMMi.IsEnabled = false;
             copyUserIdMi.IsEnabled = false;
             copyGuildIdMi.IsEnabled = false;
-            fetchInfoMi.Visibility = Visibility.Collapsed;
+            fetchInfoMi.IsVisible = false;
         }
 
         private void UpdateMetadata()
@@ -93,7 +93,7 @@ namespace Data_Package_Tool
 
                 else if (this.Recipient.IsDeletedUser)
                 {
-                    fetchInfoMi.Visibility = Visibility.Visible;
+                    fetchInfoMi.IsVisible = true;
                     metadata += $"DMs with Unknown Deleted User (channel {channel.Id})";
                 }
                 else
@@ -131,7 +131,7 @@ namespace Data_Package_Tool
                 metadata += $", {this.Message.Attachments.Count} attachments";
             }
 
-            metadataLb.Content = metadata;
+            metadataLb.Text = metadata;
         }
 
         public void LoadMessageData(DMessage message)
@@ -162,22 +162,22 @@ namespace Data_Package_Tool
             }
 
             // Set username
-            usernameLb.Content = Main.DataPackage.User.DisplayName ?? Main.DataPackage.User.Tag;
+            usernameLb.Text = Main.DataPackage.User.DisplayName ?? Main.DataPackage.User.Tag;
 
             // Set avatar
-            avatarImg.ImageSource = Main.DataPackage.User.AvatarImage;
+            avatarImg.Source = Main.DataPackage.User.AvatarImage;
 
             // Set metadata
             UpdateMetadata();
 
             // Set content and timestamp
             ParseAndSet(message.Content);
-            dateLb.Content = message.Timestamp.ToShortDateString() + " " + message.Timestamp.ToShortTimeString();
+            dateLb.Text = message.Timestamp.ToShortDateString() + " " + message.Timestamp.ToShortTimeString();
         }
 
         private void ParseAndSet(string content)
         {
-            contentLb.Text = "";
+            contentLb.Inlines.Clear();
 
             bool isOnlyEmojis = UEmojiRegex.Replace(DEmojiRegex.Replace(content, ""), "").Trim() == "";
 
@@ -219,12 +219,7 @@ namespace Data_Package_Tool
                                 img.Height = 22;
                             }
 
-                            BitmapImage bitmap = new BitmapImage();
-                            bitmap.BeginInit();
-                            bitmap.UriSource = new Uri($"https://cdn.discordapp.com/emojis/{emojiId}.{(isAnimated ? "gif" : "png")}?size={(isOnlyEmojis ? "96" : "44")}&quality=lossless", UriKind.Absolute);
-                            bitmap.UriCachePolicy = new RequestCachePolicy(RequestCacheLevel.CacheIfAvailable);
-                            bitmap.EndInit();
-                            img.Source = bitmap;
+                            _ = LoadEmojiAsync(img, $"https://cdn.discordapp.com/emojis/{emojiId}.{(isAnimated ? "gif" : "png")}?size={(isOnlyEmojis ? "96" : "44")}&quality=lossless");
 
                             var inlineContainer = new InlineUIContainer(img)
                             {
@@ -243,23 +238,12 @@ namespace Data_Package_Tool
                             current = "";
 
                             string url = match.Groups[1].Value;
-                            var hyperlink = new Hyperlink(new Run(url))
+                            contentLb.Inlines.Add(new Hyperlink
                             {
-                                Foreground = new SolidColorBrush(Color.FromArgb(255, 0, 168, 252)),
-                                NavigateUri = new Uri(url),
-                                TextDecorations = null
-                            };
-                            hyperlink.RequestNavigate += (o, e) =>
-                            {
-                                Process.Start(new ProcessStartInfo
-                                {
-                                    FileName = e.Uri.ToString(),
-                                    UseShellExecute = true
-                                });
-                            };
-                            hyperlink.MouseEnter += (o, e) => hyperlink.TextDecorations = TextDecorations.Underline; // TODO: figure out how to do this properly with Resources and Style
-                            hyperlink.MouseLeave += (o, e) => hyperlink.TextDecorations = null;
-                            contentLb.Inlines.Add(hyperlink);
+                                Text = url,
+                                Url = url,
+                                Foreground = new SolidColorBrush(Color.FromArgb(255, 0, 168, 252))
+                            });
 
                             line = URLRegex.Replace(line, "");
                             continue;
@@ -307,12 +291,7 @@ namespace Data_Package_Tool
                                 img.Height = 22;
                             }
 
-                            BitmapImage bitmap = new BitmapImage();
-                            bitmap.BeginInit();
-                            bitmap.UriSource = new Uri($"https://twemoji.maxcdn.com/v/14.0.2/72x72/{codepoint}.png", UriKind.Absolute);
-                            bitmap.UriCachePolicy = new RequestCachePolicy(RequestCacheLevel.CacheIfAvailable);
-                            bitmap.EndInit();
-                            img.Source = bitmap;
+                            _ = LoadEmojiAsync(img, $"https://twemoji.maxcdn.com/v/14.0.2/72x72/{codepoint}.png");
 
                             var inlineContainer = new InlineUIContainer(img)
                             {
@@ -349,18 +328,25 @@ namespace Data_Package_Tool
                     img.MaxHeight = 300;
                     img.Stretch = Stretch.Uniform;
                     img.StretchDirection = StretchDirection.DownOnly;
-                    img.Cursor = Cursors.Hand;
-                    img.MouseUp += (s, e) =>
+
+                    var panel = new Panel();
+                    panel.Background = Brushes.Transparent;
+                    panel.Cursor = new Cursor(StandardCursorType.Hand);
+                    panel.Children.Add(img);
+                    panel.Tapped += (s, e) =>
                     {
-                        if (e.ChangedButton == MouseButton.Left)
+                        Process.Start(new ProcessStartInfo
                         {
-                            Process.Start(new ProcessStartInfo
-                            {
-                                FileName = attachment.Url,
-                                UseShellExecute = true
-                            });
-                        }
+                            FileName = attachment.Url,
+                            UseShellExecute = true
+                        });
                     };
+
+                    var inlineContainer = new InlineUIContainer(panel)
+                    {
+                        BaselineAlignment = BaselineAlignment.Center
+                    };
+                    contentLb.Inlines.Add(inlineContainer);
 
                     if (Discord.AttachmentsCache.ContainsKey(attachment.Id))
                     {
@@ -368,49 +354,8 @@ namespace Data_Package_Tool
                     }
                     else
                     {
-                        ImageBehavior.SetAnimatedSource(img, Discord.LoadingAnim);
-                        ThreadPool.QueueUserWorkItem(async state =>
-                        {
-                            try
-                            {
-                                using (var httpClient = new HttpClient())
-                                using (var response = await httpClient.GetAsync(attachment.Url))
-                                {
-                                    if (response.IsSuccessStatusCode)
-                                    {
-                                        using (var stream = new MemoryStream())
-                                        {
-                                            await response.Content.CopyToAsync(stream);
-                                            stream.Seek(0, SeekOrigin.Begin);
-
-                                            BitmapImage bitmap = new BitmapImage();
-                                            bitmap.BeginInit();
-                                            bitmap.DecodePixelHeight = 300;
-                                            bitmap.StreamSource = stream;
-                                            bitmap.CacheOption = BitmapCacheOption.OnLoad;
-                                            bitmap.EndInit();
-                                            bitmap.Freeze();
-
-                                            await Dispatcher.BeginInvoke(new Action(() =>
-                                            {
-                                                Discord.AttachmentsCache[attachment.Id] = bitmap;
-
-                                                ImageBehavior.SetAnimatedSource(img, null);
-                                                img.Source = bitmap;
-                                            }));
-                                        }
-                                    }
-                                }
-                            }
-                            catch (Exception) { }
-                        });
+                        _ = LoadAttachmentAsync(panel, img, attachment);
                     }
-
-                    var inlineContainer = new InlineUIContainer(img)
-                    {
-                        BaselineAlignment = BaselineAlignment.Center,
-                    };
-                    contentLb.Inlines.Add(inlineContainer);
                 } else
                 {
                     var file = new FileAttachmentWPF
@@ -428,11 +373,99 @@ namespace Data_Package_Tool
             }
         }
 
-        private void goToMessageMi_Click(object sender, RoutedEventArgs e)
+        private static async Task LoadEmojiAsync(Image img, string url)
+        {
+            if (!Discord.AttachmentsCache.TryGetValue(url, out var bitmap))
+            {
+                try
+                {
+                    bitmap = await Util.DownloadImageAsync(url);
+                }
+                catch (Exception)
+                {
+                    return;
+                }
+                Discord.AttachmentsCache[url] = bitmap;
+            }
+
+            img.Source = bitmap;
+        }
+
+        private static async Task LoadAttachmentAsync(Panel panel, Image img, DAttachment attachment)
+        {
+            var loadingAnim = new GifImage
+            {
+                Source = GifStreamSource.FromUriString("avares://Data-Package-Tool/Resources/LoadingAnim.gif"),
+                Width = 45,
+                Height = 50
+            };
+            RenderOptions.SetBitmapBlendingMode(loadingAnim, BitmapBlendingMode.Screen);
+            panel.Children.Add(loadingAnim);
+
+            try
+            {
+                var bitmap = await Util.DownloadImageAsync(attachment.Url, 300);
+                Discord.AttachmentsCache[attachment.Id] = bitmap;
+
+                img.Source = bitmap;
+                panel.Children.Remove(loadingAnim);
+            }
+            catch (Exception) { }
+        }
+
+        private Hyperlink GetLinkAt(Point point)
+        {
+            var hit = contentLb.TextLayout.HitTestPoint(point);
+            if (!hit.IsInside) return null;
+
+            int end = 0;
+            foreach (var inline in contentLb.Inlines)
+            {
+                end += inline is Run run ? run.Text.Length : 1;
+                if (hit.CharacterHit.FirstCharacterIndex < end) return inline as Hyperlink;
+            }
+
+            return null;
+        }
+
+        private void SetHoveredLink(Hyperlink link)
+        {
+            if (link == HoveredLink) return;
+
+            if (HoveredLink != null) HoveredLink.TextDecorations = null;
+            if (link != null) link.TextDecorations = TextDecorations.Underline;
+
+            contentLb.Cursor = link != null ? new Cursor(StandardCursorType.Hand) : null;
+            HoveredLink = link;
+        }
+
+        private void contentLb_PointerMoved(object sender, PointerEventArgs e)
+        {
+            SetHoveredLink(GetLinkAt(e.GetPosition(contentLb)));
+        }
+
+        private void contentLb_PointerExited(object sender, PointerEventArgs e)
+        {
+            SetHoveredLink(null);
+        }
+
+        private void contentLb_Tapped(object sender, TappedEventArgs e)
+        {
+            var link = GetLinkAt(e.GetPosition(contentLb));
+            if (link == null) return;
+
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = link.Url,
+                UseShellExecute = true
+            });
+        }
+
+        private async void goToMessageMi_Click(object sender, RoutedEventArgs e)
         {
             if(this.Message.Channel.HasDuplicates)
             {
-                Util.MsgBoxWarn(Consts.DuplicateDMWarning);
+                await Util.MsgBoxWarn(Consts.DuplicateDMWarning);
             }
 
             try
@@ -442,20 +475,20 @@ namespace Data_Package_Tool
             }
             catch (Exception ex)
             {
-                Util.MsgBoxErr(ex.Message);
+                await Util.MsgBoxErr(ex.Message);
             }
         }
 
-        private void viewUserMi_Click(object sender, RoutedEventArgs e)
+        private async void viewUserMi_Click(object sender, RoutedEventArgs e)
         {
             if(this.Recipient.IsDeletedUser)
             {
-                Util.MsgBoxErr(Consts.UnknownDeletedUserId);
+                await Util.MsgBoxErr(Consts.UnknownDeletedUserId);
                 return;
             }
             if (this.Message.Channel.HasDuplicates)
             {
-                Util.MsgBoxWarn(Consts.DuplicateDMWarning);
+                await Util.MsgBoxWarn(Consts.DuplicateDMWarning);
             }
 
             try
@@ -464,51 +497,46 @@ namespace Data_Package_Tool
             }
             catch (Exception ex)
             {
-                Util.MsgBoxErr(ex.Message);
+                await Util.MsgBoxErr(ex.Message);
             }
         }
 
-        private void copyMessageMi_Click(object sender, RoutedEventArgs e)
+        private async void copyMessageMi_Click(object sender, RoutedEventArgs e)
         {
-            Clipboard.SetText(this.Message.Content);
+            await Util.CopyText(this.Message.Content);
         }
 
-        private void copyChannelIdMi_Click(object sender, RoutedEventArgs e)
+        private async void copyChannelIdMi_Click(object sender, RoutedEventArgs e)
         {
-            Clipboard.SetText(this.Message.Channel.Id);
+            await Util.CopyText(this.Message.Channel.Id);
         }
 
-        private void copyMetadataMi_Click(object sender, RoutedEventArgs e)
-        {
-            Clipboard.SetText((string)metadataLb.Content);
-        }
-
-        private void copyUserIdMi_Click(object sender, RoutedEventArgs e)
+        private async void copyUserIdMi_Click(object sender, RoutedEventArgs e)
         {
             if (this.Recipient.IsDeletedUser)
             {
-                Util.MsgBoxErr(Consts.UnknownDeletedUserId);
+                await Util.MsgBoxErr(Consts.UnknownDeletedUserId);
                 return;
             }
 
-            Clipboard.SetText(this.Recipient.Id);
+            await Util.CopyText(this.Recipient.Id);
         }
 
-        private void copyGuildIdMi_Click(object sender, RoutedEventArgs e)
+        private async void copyGuildIdMi_Click(object sender, RoutedEventArgs e)
         {
-            Clipboard.SetText(this.Message.Channel.Guild.Id);
+            await Util.CopyText(this.Message.Channel.Guild.Id);
         }
 
         private async void openDMMi_Click(object sender, RoutedEventArgs e)
         {
             if (this.Recipient.IsDeletedUser)
             {
-                Util.MsgBoxErr(Consts.UnknownDeletedUserId);
+                await Util.MsgBoxErr(Consts.UnknownDeletedUserId);
                 return;
             }
             if (this.Message.Channel.HasDuplicates)
             {
-                Util.MsgBoxWarn(Consts.DuplicateDMWarning);
+                await Util.MsgBoxWarn(Consts.DuplicateDMWarning);
             }
 
             string userId = this.Recipient.Id;
@@ -524,27 +552,31 @@ namespace Data_Package_Tool
         }
 
         // These events have to be used instead of the Loaded event, because the Loaded event is not always fired for recycled items (ex. when maximizing window)
-        private static void OnMessageChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
         {
-            ((MessageWPF)d).LoadMessageData((DMessage)e.NewValue);
+            base.OnPropertyChanged(change);
+
+            if (change.Property == MessageProperty && change.NewValue is DMessage message)
+            {
+                LoadMessageData(message);
+            }
         }
 
         private void viewInGuildsTab_Click(object sender, RoutedEventArgs e)
         {
-            // TODO: some non-ugly way of doing this
-            ((Main)Main.ActiveForm).JumpToGuild(this.Message.Channel.Guild.Id);
+            ((Main)TopLevel.GetTopLevel(this)).JumpToGuild(this.Message.Channel.Guild.Id);
         }
 
         private async void fetchInfoMi_Click(object sender, RoutedEventArgs e)
         {
             if (Discord.UserToken == null)
             {
-                Util.MsgBoxErr(Consts.MissingTokenError);
+                await Util.MsgBoxErr(Consts.MissingTokenError);
                 return;
             }
             if (!Discord.ValidateToken(Discord.UserToken, Main.DataPackage.User.Id))
             {
-                Util.MsgBoxErr(Consts.InvalidTokenError);
+                await Util.MsgBoxErr(Consts.InvalidTokenError);
                 return;
             }
             await DHeaders.Init();
@@ -567,14 +599,14 @@ namespace Data_Package_Tool
             }
             else
             {
-                Util.MsgBoxErr($"Status code {res.response.StatusCode} - {res.body}");
+                await Util.MsgBoxErr($"Status code {res.response.StatusCode} - {res.body}");
                 return;
             }
         }
 
-        private void copyMessageIdMi_Click(object sender, RoutedEventArgs e)
+        private async void copyMessageIdMi_Click(object sender, RoutedEventArgs e)
         {
-            Clipboard.SetText(this.Message.Id);
+            await Util.CopyText(this.Message.Id);
         }
     }
 }

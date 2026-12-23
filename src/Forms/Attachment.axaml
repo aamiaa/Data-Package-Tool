@@ -1,0 +1,23 @@
+﻿<UserControl x:Class="Data_Package_Tool.Attachment"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Width="200" Height="200" Margin="3"
+             Background="Transparent"
+             Cursor="Hand"
+             Tapped="imagePb_Click">
+    <UserControl.ContextMenu>
+        <ContextMenu>
+            <MenuItem x:Name="jumpToMessageToolStripMenuItem" Header="Jump to message" Click="jumpToMessageToolStripMenuItem_Click"/>
+            <MenuItem x:Name="viewUserToolStripMenuItem" Header="View user" IsEnabled="False" Click="viewUserToolStripMenuItem_Click"/>
+            <MenuItem x:Name="openDmSELFBOTToolStripMenuItem" Header="Open dm (SELFBOT)" IsEnabled="False" Click="openDmSELFBOTToolStripMenuItem_Click"/>
+            <Separator/>
+            <MenuItem x:Name="copyChannelIdToolStripMenuItem" Header="Copy channel id" Click="copyChannelIdToolStripMenuItem_Click"/>
+            <MenuItem x:Name="copyGuildIdToolStripMenuItem" Header="Copy guild id" IsEnabled="False" Click="copyGuildIdToolStripMenuItem_Click"/>
+            <MenuItem x:Name="copyUserIdToolStripMenuItem" Header="Copy user id" IsEnabled="False" Click="copyUserIdToolStripMenuItem_Click"/>
+        </ContextMenu>
+    </UserControl.ContextMenu>
+    <Grid>
+        <Image x:Name="imagePb"/>
+        <TextBlock x:Name="errorLb" Text="Failed to load" IsVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </Grid>
+</UserControl>
