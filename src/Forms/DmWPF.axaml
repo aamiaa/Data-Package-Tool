@@ -25,7 +25,6 @@
             <Setter Property="Background" Value="#FF5865F2"/>
             <Setter Property="Foreground" Value="#FFF2F3F5"/>
             <Setter Property="FontFamily" Value="Source Sans Pro"/>
-            <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="Cursor" Value="Hand"/>
         </Style>

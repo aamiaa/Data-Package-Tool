@@ -9,5 +9,8 @@
             <Setter Property="Background" Value="#FF313338"/>
             <Setter Property="FontSize" Value="12"/>
         </Style>
+        <Style Selector="Button">
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        </Style>
     </Application.Styles>
 </Application>

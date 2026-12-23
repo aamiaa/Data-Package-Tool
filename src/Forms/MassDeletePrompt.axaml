@@ -13,6 +13,6 @@
             <TextBlock x:Name="delayLb" Text="Delete delay: 2000ms"/>
             <Slider x:Name="delayTb" Width="180" Minimum="1" Maximum="100" Value="20" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="delayTb_Scroll"/>
         </StackPanel>
-        <Button x:Name="startBtn" Content="Start" MinWidth="75" HorizontalAlignment="Center" HorizontalContentAlignment="Center" IsDefault="True" Click="startBtn_Click"/>
+        <Button x:Name="startBtn" Content="Start" MinWidth="75" HorizontalAlignment="Center" IsDefault="True" Click="startBtn_Click"/>
     </StackPanel>
 </Window>

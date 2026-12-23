@@ -1,5 +1,4 @@
 ﻿using Avalonia.Controls;
-using Avalonia.Layout;
 using Data_Package_Tool.Helpers;
 using System.Threading.Tasks;
 
@@ -36,7 +35,6 @@ namespace Data_Package_Tool
                 {
                     Content = result.ToString(),
                     MinWidth = 75,
-                    HorizontalContentAlignment = HorizontalAlignment.Center,
                     IsDefault = result == results[0],
                     IsCancel = result == results[^1]
                 };

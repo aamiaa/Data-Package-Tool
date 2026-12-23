@@ -59,8 +59,8 @@
             <Grid ColumnDefinitions="*,Auto">
                 <ListBox x:Name="excludedIdsLb" Height="94"/>
                 <StackPanel Grid.Column="1" Margin="6,0,0,0" Spacing="6">
-                    <Button Content="+" Width="24" HorizontalContentAlignment="Center" Click="addBtn_Click"/>
-                    <Button Content="-" Width="24" HorizontalContentAlignment="Center" Click="removeBtn_Click"/>
+                    <Button Content="+" Width="24" Click="addBtn_Click"/>
+                    <Button Content="-" Width="24" Click="removeBtn_Click"/>
                 </StackPanel>
             </Grid>
         </StackPanel>
@@ -69,11 +69,11 @@
             <Grid ColumnDefinitions="*,Auto">
                 <ListBox x:Name="whitelistIdsLb" Height="94"/>
                 <StackPanel Grid.Column="1" Margin="6,0,0,0" Spacing="6">
-                    <Button Content="+" Width="24" HorizontalContentAlignment="Center" Click="addWhitelistBtn_Click"/>
-                    <Button Content="-" Width="24" HorizontalContentAlignment="Center" Click="removeWhitelistBtn_Click"/>
+                    <Button Content="+" Width="24" Click="addWhitelistBtn_Click"/>
+                    <Button Content="-" Width="24" Click="removeWhitelistBtn_Click"/>
                 </StackPanel>
             </Grid>
         </StackPanel>
-        <Button x:Name="saveBtn" Grid.Row="4" Grid.ColumnSpan="2" Content="Save" MinWidth="75" HorizontalAlignment="Center" HorizontalContentAlignment="Center" IsDefault="True" Click="saveBtn_Click"/>
+        <Button x:Name="saveBtn" Grid.Row="4" Grid.ColumnSpan="2" Content="Save" MinWidth="75" HorizontalAlignment="Center" IsDefault="True" Click="saveBtn_Click"/>
     </Grid>
 </Window>
