@@ -61,6 +61,12 @@ namespace Data_Package_Tool.Classes
                 return;
             }
 
+            if (OperatingSystem.IsLinux())
+            {
+                Process.Start(instance == "stable" ? "discord" : $"discord-{instance}", $"--url -- \"discord://-/{url}\"");
+                return;
+            }
+
             string folderName;
             switch (instance)
             {
