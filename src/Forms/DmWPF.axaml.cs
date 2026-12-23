@@ -1,115 +1,58 @@
-﻿using Data_Package_Tool.Classes;
+﻿using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Data_Package_Tool.Classes;
 using Data_Package_Tool.Classes.Parsing;
 using Data_Package_Tool.Helpers;
-using Microsoft.VisualBasic.ApplicationServices;
 using System;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.Linq;
 using System.Net.Http;
-using System.Text;
 using System.Threading.Tasks;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 using static Data_Package_Tool.Forms.DmsListWPF;
 
 namespace Data_Package_Tool.Forms
 {
     /// <summary>
-    /// Interaction logic for DmWPF.xaml
+    /// Interaction logic for DmWPF.axaml
     /// </summary>
     public partial class DmWPF : UserControl
     {
         public string UserId
         {
-            get { return (string)GetValue(UserIdProperty); }
+            get { return GetValue(UserIdProperty); }
             set { SetValue(UserIdProperty, value); }
         }
 
-        public static readonly DependencyProperty UserIdProperty =
-            DependencyProperty.Register("UserId", typeof(string), typeof(DmWPF));
+        public static readonly StyledProperty<string> UserIdProperty =
+            AvaloniaProperty.Register<DmWPF, string>(nameof(UserId));
 
         public string ChannelId
         {
-            get { return (string)GetValue(ChannelIdProperty); }
+            get { return GetValue(ChannelIdProperty); }
             set { SetValue(ChannelIdProperty, value); }
         }
 
-        public static readonly DependencyProperty ChannelIdProperty =
-            DependencyProperty.Register("ChannelId", typeof(string), typeof(DmWPF));
-
-        public string Username
-        {
-            get { return (string)GetValue(UsernameProperty); }
-            set { SetValue(UsernameProperty, value); }
-        }
-
-        public static readonly DependencyProperty UsernameProperty =
-            DependencyProperty.Register("Username", typeof(string), typeof(DmWPF));
-
-        public BitmapImage Avatar
-        {
-            get { return (BitmapImage)GetValue(AvatarProperty); }
-            set { SetValue(AvatarProperty, value); }
-        }
-
-        public static readonly DependencyProperty AvatarProperty =
-            DependencyProperty.Register("Avatar", typeof(BitmapImage), typeof(DmWPF));
-
-        // This is a string because WPF doesn't localize date format properly without a ton of gymnastics
-        public string Date
-        {
-            get { return (string)GetValue(DateProperty); }
-            set { SetValue(DateProperty, value); }
-        }
-
-        public static readonly DependencyProperty DateProperty =
-            DependencyProperty.Register("Date", typeof(string), typeof(DmWPF));
-
-        public int MessagesCount
-        {
-            get { return (int)GetValue(MessagesCountProperty); }
-            set { SetValue(MessagesCountProperty, value); }
-        }
-
-        public static readonly DependencyProperty MessagesCountProperty =
-            DependencyProperty.Register("MessagesCount", typeof(int), typeof(DmWPF));
+        public static readonly StyledProperty<string> ChannelIdProperty =
+            AvaloniaProperty.Register<DmWPF, string>(nameof(ChannelId));
 
         public string Note
         {
-            get { return (string)GetValue(NoteProperty); }
+            get { return GetValue(NoteProperty); }
             set { SetValue(NoteProperty, value); }
         }
 
-        public static readonly DependencyProperty NoteProperty =
-            DependencyProperty.Register("Note", typeof(string), typeof(DmWPF));
-
-        public bool CanFetch
-        {
-            get { return (bool)GetValue(CanFetchProperty); }
-            set { SetValue(CanFetchProperty, value); }
-        }
-
-        public static readonly DependencyProperty CanFetchProperty =
-            DependencyProperty.Register("CanFetch", typeof(bool), typeof(DmWPF));
+        public static readonly StyledProperty<string> NoteProperty =
+            AvaloniaProperty.Register<DmWPF, string>(nameof(Note));
 
         public bool UnknownId
         {
-            get { return (bool)GetValue(UnknownIdProperty); }
+            get { return GetValue(UnknownIdProperty); }
             set { SetValue(UnknownIdProperty, value); }
         }
 
-        public static readonly DependencyProperty UnknownIdProperty =
-            DependencyProperty.Register("UnknownId", typeof(bool), typeof(DmWPF));
-
-
+        public static readonly StyledProperty<bool> UnknownIdProperty =
+            AvaloniaProperty.Register<DmWPF, bool>(nameof(UnknownId));
 
         public DmWPF()
         {
@@ -120,12 +63,12 @@ namespace Data_Package_Tool.Forms
         {
             if (Discord.UserToken == null)
             {
-                Util.MsgBoxErr(Consts.MissingTokenError);
+                await Util.MsgBoxErr(Consts.MissingTokenError);
                 return null;
             }
             if (!Discord.ValidateToken(Discord.UserToken, Main.DataPackage.User.Id))
             {
-                Util.MsgBoxErr(Consts.InvalidTokenError);
+                await Util.MsgBoxErr(Consts.InvalidTokenError);
                 return null;
             }
 
@@ -143,7 +86,7 @@ namespace Data_Package_Tool.Forms
             }
             else
             {
-                Util.MsgBoxErr($"Status code {res.response.StatusCode} - {res.body}");
+                await Util.MsgBoxErr($"Status code {res.response.StatusCode} - {res.body}");
                 return null;
             }
         }
@@ -152,17 +95,17 @@ namespace Data_Package_Tool.Forms
         {
             if (Discord.BotToken == null)
             {
-                Util.MsgBoxErr(Consts.MissingBotTokenError);
+                await Util.MsgBoxErr(Consts.MissingBotTokenError);
                 return null;
             }
             if (!Discord.ValidateToken(Discord.BotToken))
             {
-                Util.MsgBoxErr(Consts.InvalidBotTokenError);
+                await Util.MsgBoxErr(Consts.InvalidBotTokenError);
                 return null;
             }
             if (Discord.ValidateToken(Discord.BotToken, Main.DataPackage.User.Id))
             {
-                Util.MsgBoxErr(Consts.WrongTokenType);
+                await Util.MsgBoxErr(Consts.WrongTokenType);
                 return null;
             }
 
@@ -177,7 +120,7 @@ namespace Data_Package_Tool.Forms
                 return recipient;
             } else
             {
-                Util.MsgBoxErr($"Status code {res.response.StatusCode} - {res.body}");
+                await Util.MsgBoxErr($"Status code {res.response.StatusCode} - {res.body}");
                 return null;
             }
         }
@@ -201,16 +144,10 @@ namespace Data_Package_Tool.Forms
                 DataContext.Username = recipient.Tag;
                 if (recipient.AvatarHash != null)
                 {
-                    var avatar = new BitmapImage();
-                    avatar.BeginInit();
-                    avatar.UriSource = new Uri(recipient.AvatarURL);
-                    avatar.CacheOption = BitmapCacheOption.OnLoad;
-                    avatar.EndInit();
-
-                    DataContext.Avatar = avatar;
+                    _ = DataContext.LoadAvatarAsync(recipient.AvatarURL);
                 } else
                 {
-                    DataContext.Avatar = new DUser() { Id = recipient.Id, Discriminator = "0" }.GetDefaultAvatarBitmapImage();
+                    DataContext.Avatar = new DUser() { Id = recipient.Id, Discriminator = "0" }.GetDefaultAvatarBitmap();
                 }
                 DataContext.CanFetch = false;
 
@@ -247,13 +184,13 @@ namespace Data_Package_Tool.Forms
         {
             if(this.UnknownId)
             {
-                Util.MsgBoxErr(Consts.UnknownDeletedUserId);
+                await Util.MsgBoxErr(Consts.UnknownDeletedUserId);
                 return;
             }
 
             if (Main.DataPackage.ChannelsMap[this.ChannelId].HasDuplicates)
             {
-                Util.MsgBoxWarn(Consts.DuplicateDMWarning);
+                await Util.MsgBoxWarn(Consts.DuplicateDMWarning);
             }
 
             if (await Discord.OpenDMFlowAsync(this.UserId, this.ChannelId))
@@ -262,32 +199,32 @@ namespace Data_Package_Tool.Forms
             }
         }
 
-        private void copyUserIdMi_Click(object sender, RoutedEventArgs e)
+        private async void copyUserIdMi_Click(object sender, RoutedEventArgs e)
         {
             if (this.UnknownId)
             {
-                Util.MsgBoxErr(Consts.UnknownDeletedUserId);
+                await Util.MsgBoxErr(Consts.UnknownDeletedUserId);
                 return;
             }
 
-            Clipboard.SetText(this.UserId);
+            await Util.CopyText(this.UserId);
         }
 
-        private void copyChannelIdMi_Click(object sender, RoutedEventArgs e)
+        private async void copyChannelIdMi_Click(object sender, RoutedEventArgs e)
         {
-            Clipboard.SetText(this.ChannelId);
+            await Util.CopyText(this.ChannelId);
         }
 
-        private void copyNoteMi_Click(object sender, RoutedEventArgs e)
+        private async void copyNoteMi_Click(object sender, RoutedEventArgs e)
         {
-            Clipboard.SetText(this.Note);
+            await Util.CopyText(this.Note);
         }
 
-        private void viewUserMi_Click(object sender, RoutedEventArgs e)
+        private async void viewUserMi_Click(object sender, RoutedEventArgs e)
         {
             if (Main.DataPackage.ChannelsMap[this.ChannelId].HasDuplicates)
             {
-                Util.MsgBoxWarn(Consts.DuplicateDMWarning);
+                await Util.MsgBoxWarn(Consts.DuplicateDMWarning);
             }
 
             try
@@ -296,7 +233,7 @@ namespace Data_Package_Tool.Forms
             }
             catch (Exception ex)
             {
-                Util.MsgBoxErr(ex.Message);
+                await Util.MsgBoxErr(ex.Message);
             }
         }
     }

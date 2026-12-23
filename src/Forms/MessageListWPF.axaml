@@ -1,0 +1,30 @@
+﻿<UserControl x:Class="Data_Package_Tool.MessageListWPF"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:Data_Package_Tool"
+             xmlns:parsing="using:Data_Package_Tool.Classes.Parsing"
+             x:DataType="local:MessageListWPF">
+    <Grid>
+        <ListBox x:Name="mainList"
+                 ItemsSource="{Binding Messages}"
+                 Background="{x:Null}"
+                 BorderThickness="0"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemContainerTheme>
+                <ControlTheme TargetType="ListBoxItem">
+                    <Setter Property="Focusable" Value="False"/>
+                    <Setter Property="Template">
+                        <ControlTemplate>
+                            <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"/>
+                        </ControlTemplate>
+                    </Setter>
+                </ControlTheme>
+            </ListBox.ItemContainerTheme>
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="parsing:DMessage">
+                    <local:MessageWPF Message="{Binding}"/>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </Grid>
+</UserControl>

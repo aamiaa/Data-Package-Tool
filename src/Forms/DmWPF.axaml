@@ -1,0 +1,80 @@
+﻿<UserControl x:Class="Data_Package_Tool.Forms.DmWPF"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:Data_Package_Tool.Forms"
+             x:DataType="local:DmsListWPF+DmsListEntry"
+             Height="76">
+    <UserControl.Styles>
+        <Style Selector="Grid#rootGrid">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Grid#rootGrid:pointerover">
+            <Setter Property="Background" Value="#FF3A3C42"/>
+        </Style>
+        <Style Selector="TextBlock">
+            <Setter Property="FontFamily" Value="Source Sans Pro"/>
+            <Setter Property="Foreground" Value="#FFF2F3F5"/>
+            <Setter Property="FontSize" Value="14"/>
+        </Style>
+        <Style Selector="Button">
+            <Setter Property="Width" Value="65"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="CornerRadius" Value="3"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="#FF5865F2"/>
+            <Setter Property="Foreground" Value="#FFF2F3F5"/>
+            <Setter Property="FontFamily" Value="Source Sans Pro"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.1"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#FF4752C4"/>
+        </Style>
+        <Style Selector="Button:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#FF3C45A5"/>
+        </Style>
+    </UserControl.Styles>
+    <UserControl.ContextMenu>
+        <ContextMenu>
+            <MenuItem x:Name="copyUserIdMi" Header="Copy user id" Click="copyUserIdMi_Click"/>
+            <MenuItem x:Name="copyChannelIdMi" Header="Copy channel id" Click="copyChannelIdMi_Click"/>
+            <MenuItem x:Name="copyNoteMi" Header="Copy note" Click="copyNoteMi_Click"/>
+            <MenuItem x:Name="viewUserMi" Header="View user" Click="viewUserMi_Click"/>
+        </ContextMenu>
+    </UserControl.ContextMenu>
+    <Grid x:Name="rootGrid">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition MinWidth="200" Width="0.5*"/>
+            <ColumnDefinition Width="95"/>
+            <ColumnDefinition Width="95"/>
+            <ColumnDefinition Width="0.5*"/>
+            <ColumnDefinition Width="150"/>
+        </Grid.ColumnDefinitions>
+
+        <Grid Grid.Column="0">
+            <Border CornerRadius="20" ClipToBounds="True" HorizontalAlignment="Left" VerticalAlignment="Center" Width="40" Height="40" Margin="8,0,0,0">
+                <Image Source="{Binding Avatar}" Stretch="Fill"/>
+            </Border>
+            <TextBlock Text="{Binding Username}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="58,18,0,0" FontSize="16" TextTrimming="CharacterEllipsis"/>
+            <TextBlock Text="{Binding UserId}" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="58,0,0,15" Foreground="#FF949BA4" FontSize="13"/>
+        </Grid>
+
+        <TextBlock Grid.Column="1" Text="{Binding Date}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        <TextBlock Grid.Column="2" Text="{Binding MessagesCount}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        <TextBlock Grid.Column="3" Text="{Binding Note}" HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+
+        <StackPanel Grid.Column="4" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" Spacing="5">
+            <Button x:Name="fetchBtn" Content="Fetch info" IsVisible="{Binding CanFetch}" Click="fetchBtn_Click"/>
+            <Button x:Name="openDmBtn" Content="Open DM" Click="openDmBtn_Click"/>
+        </StackPanel>
+    </Grid>
+</UserControl>

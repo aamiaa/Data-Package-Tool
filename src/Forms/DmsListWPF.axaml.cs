@@ -1,29 +1,21 @@
-﻿using Data_Package_Tool.Classes;
+﻿using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Media.Imaging;
+using Data_Package_Tool.Classes;
 using Data_Package_Tool.Classes.Parsing;
 using Data_Package_Tool.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
-using System.Text;
 using System.Threading.Tasks;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
 namespace Data_Package_Tool.Forms
 {
     /// <summary>
-    /// Interaction logic for DmsListWPF.xaml
+    /// Interaction logic for DmsListWPF.axaml
     /// </summary>
     public partial class DmsListWPF : UserControl
     {
@@ -61,8 +53,8 @@ namespace Data_Package_Tool.Forms
                     NotifyPropertyChanged();
                 }
             }
-            private BitmapImage AvatarValue;
-            public BitmapImage Avatar
+            private Bitmap AvatarValue;
+            public Bitmap Avatar
             {
                 get
                 {
@@ -73,6 +65,14 @@ namespace Data_Package_Tool.Forms
                     this.AvatarValue = value;
                     NotifyPropertyChanged();
                 }
+            }
+            public async Task LoadAvatarAsync(string url)
+            {
+                try
+                {
+                    this.Avatar = await Util.DownloadImageAsync(url);
+                }
+                catch (Exception) { }
             }
             public string Date { get; set; }
             public int MessagesCount { get; set; }
@@ -131,19 +131,8 @@ namespace Data_Package_Tool.Forms
                 var recipientId = channel.DMRecipientId;
                 Main.DataPackage.UsersMap.TryGetValue(recipientId, out var recipientUser);
 
-                BitmapImage avatar;
-                if(recipientUser != null && recipientUser.AvatarHash != null)
-                {
-                    avatar = new BitmapImage();
-                    avatar.BeginInit();
-                    avatar.UriSource = new Uri(recipientUser.AvatarURL);
-                    avatar.CacheOption = BitmapCacheOption.OnLoad;
-                    avatar.EndInit();
-                } else
-                {;
-                    var discrim = recipientUser != null ? recipientUser.Discriminator : "0";
-                    avatar = new DUser() { Id = recipientId, Discriminator = discrim }.GetDefaultAvatarBitmapImage();
-                }
+                var discrim = recipientUser != null ? recipientUser.Discriminator : "0";
+                var avatar = new DUser() { Id = recipientId, Discriminator = discrim }.GetDefaultAvatarBitmap();
 
                 bool isDeletedUser = recipientId == Consts.DeletedUserId;
 
@@ -158,8 +147,8 @@ namespace Data_Package_Tool.Forms
                     }
                 }
 
-                DirectMessages.Add(new DmsListEntry
-                { 
+                var entry = new DmsListEntry
+                {
                     UserId = isDeletedUser ? "???" : recipientId,
                     ChannelId = channel.Id,
                     Username = isDeletedUser ? "(Deleted User)" : recipientUser != null ? recipientUser.Tag : "(Unknown User)",
@@ -169,12 +158,18 @@ namespace Data_Package_Tool.Forms
                     Note = user.Notes.ContainsKey(recipientId) ? user.Notes[recipientId] : "",
                     CanFetch = true,
                     UnknownId = isDeletedUser
-                });
+                };
+                DirectMessages.Add(entry);
+
+                if (recipientUser != null && recipientUser.AvatarHash != null)
+                {
+                    _ = entry.LoadAvatarAsync(recipientUser.AvatarURL);
+                }
             }
         }
 
         private int currentColumn = 1;
-        private void nameLb_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        private void nameLb_Tapped(object sender, TappedEventArgs e)
         {
             if (currentColumn != 0)
             {
@@ -188,7 +183,7 @@ namespace Data_Package_Tool.Forms
             currentColumn = 0;
             mainList.ItemsSource = DirectMessages;
         }
-        private void firstDmDateLb_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        private void firstDmDateLb_Tapped(object sender, TappedEventArgs e)
         {
             if(currentColumn != 1)
             {
@@ -202,7 +197,7 @@ namespace Data_Package_Tool.Forms
             mainList.ItemsSource = DirectMessages;
         }
 
-        private void yourMessagesLb_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        private void yourMessagesLb_Tapped(object sender, TappedEventArgs e)
         {
             if (currentColumn != 2)
             {
@@ -217,7 +212,7 @@ namespace Data_Package_Tool.Forms
             mainList.ItemsSource = DirectMessages;
         }
 
-        private void noteLb_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        private void noteLb_Tapped(object sender, TappedEventArgs e)
         {
             if (currentColumn != 3)
             {

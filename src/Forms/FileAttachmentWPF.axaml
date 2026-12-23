@@ -1,0 +1,20 @@
+﻿<UserControl x:Class="Data_Package_Tool.Forms.FileAttachmentWPF"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Width="432" Height="74"
+             Loaded="UserControl_Loaded">
+    <UserControl.Styles>
+        <Style Selector="TextBlock#fileNameLb:pointerover">
+            <Setter Property="TextDecorations" Value="Underline"/>
+        </Style>
+    </UserControl.Styles>
+    <Border BorderBrush="#FF232428" BorderThickness="1" CornerRadius="8" Background="#FF2B2D31">
+        <Grid ColumnDefinitions="Auto,*">
+            <Image Source="/Resources/FileIcon.png" Margin="17,0,8,0" Width="30" Height="40"/>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,8,0">
+                <TextBlock x:Name="fileNameLb" HorizontalAlignment="Left" Foreground="#FF00A8FC" FontFamily="Source Sans Pro" FontSize="15" TextTrimming="CharacterEllipsis" Cursor="Hand" Tapped="fileNameLb_Tapped"/>
+                <TextBlock x:Name="fileSizeLb" Foreground="#FF80848E" FontFamily="Source Sans Pro" FontSize="11"/>
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>

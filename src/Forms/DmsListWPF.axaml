@@ -1,0 +1,60 @@
+﻿<UserControl x:Class="Data_Package_Tool.Forms.DmsListWPF"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:Data_Package_Tool.Forms"
+             x:DataType="local:DmsListWPF">
+    <UserControl.Styles>
+        <Style Selector="Label">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#FFF2F3F5"/>
+            <Setter Property="FontFamily" Value="Source Sans Pro"/>
+            <Setter Property="Padding" Value="5"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="Label:pointerover">
+            <Setter Property="Background" Value="#FF3A3C42"/>
+        </Style>
+    </UserControl.Styles>
+    <Grid RowDefinitions="30,*">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition MinWidth="200" Width="0.5*"/>
+                <ColumnDefinition Width="95"/>
+                <ColumnDefinition Width="95"/>
+                <ColumnDefinition Width="0.5*"/>
+                <ColumnDefinition Width="150"/>
+            </Grid.ColumnDefinitions>
+
+            <Label Grid.Column="0" x:Name="nameLb" Content="Name" Tapped="nameLb_Tapped"/>
+            <Label Grid.Column="1" x:Name="firstDmDateLb" Content="First DM Date" Tapped="firstDmDateLb_Tapped"/>
+            <Label Grid.Column="2" x:Name="yourMessagesLb" Content="Your Messages" Tapped="yourMessagesLb_Tapped"/>
+            <Label Grid.Column="3" x:Name="noteLb" Content="Note" Tapped="noteLb_Tapped"/>
+            <Label Grid.Column="4" Content="Actions"/>
+        </Grid>
+        <ListBox x:Name="mainList"
+                 Grid.Row="1"
+                 ItemsSource="{Binding DirectMessages}"
+                 Background="{x:Null}"
+                 BorderThickness="0"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemContainerTheme>
+                <ControlTheme TargetType="ListBoxItem">
+                    <Setter Property="Focusable" Value="False"/>
+                    <Setter Property="Template">
+                        <ControlTemplate>
+                            <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"/>
+                        </ControlTemplate>
+                    </Setter>
+                </ControlTheme>
+            </ListBox.ItemContainerTheme>
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="local:DmsListWPF+DmsListEntry">
+                    <local:DmWPF UserId="{Binding UserId}"
+                                 ChannelId="{Binding ChannelId}"
+                                 Note="{Binding Note}"
+                                 UnknownId="{Binding UnknownId}"/>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </Grid>
+</UserControl>

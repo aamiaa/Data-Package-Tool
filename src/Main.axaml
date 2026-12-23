@@ -1,0 +1,111 @@
+﻿<Window x:Class="Data_Package_Tool.Main"
+        xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:Data_Package_Tool"
+        xmlns:forms="using:Data_Package_Tool.Forms"
+        Title="Data Package Tool"
+        Icon="/Resources/icon.ico"
+        Width="740" Height="400"
+        Opened="Main_Load">
+    <Window.Styles>
+        <Style Selector="TabItem">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="MinHeight" Value="30"/>
+            <Setter Property="Padding" Value="10,0"/>
+        </Style>
+        <Style Selector="DataGridColumnHeader">
+            <Setter Property="Background" Value="#FF2B2D31"/>
+            <Setter Property="MinHeight" Value="26"/>
+        </Style>
+        <Style Selector="DataGridCell">
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+    </Window.Styles>
+    <TabControl x:Name="tabControl1" Padding="0">
+        <TabItem x:Name="loadTb" Header="Load Data Package">
+            <Grid RowDefinitions="*,Auto,*" Margin="8">
+                <TextBlock x:Name="loadingLb" FontSize="15" TextAlignment="Center" TextWrapping="Wrap" VerticalAlignment="Bottom"/>
+                <Button x:Name="loadFileBtn" Grid.Row="1" Content="Load File" HorizontalAlignment="Center" Margin="0,8" Click="loadFileBtn_Click"/>
+                <ProgressBar x:Name="progressBar1" Grid.Row="1" Height="20" Margin="0,8" IsVisible="False"/>
+            </Grid>
+        </TabItem>
+        <TabItem x:Name="messagesTab" Header="Messages">
+            <Grid RowDefinitions="Auto,*">
+                <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto" ColumnSpacing="6" Margin="6">
+                    <TextBox x:Name="searchTb" Width="186" VerticalContentAlignment="Center"/>
+                    <Button x:Name="searchBtn" Grid.Column="1" Content="Search" IsEnabled="False" IsDefault="True" Click="searchBtn_Click"/>
+                    <Button x:Name="searchOptionsBtn" Grid.Column="2" Content="Options" Click="searchOptionsBtn_Click"/>
+                    <Button x:Name="messagesPrevBtn" Grid.Column="3" Content="&lt;" IsEnabled="False" Click="messagesPrevBtn_Click"/>
+                    <Button x:Name="messagesNextBtn" Grid.Column="4" Content="&gt;" IsEnabled="False" Click="messagesNextBtn_Click"/>
+                    <TextBlock x:Name="resultsCountLb" Grid.Column="5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                    <Button x:Name="massDeleteBtn" Grid.Column="6" Content="Mass Delete" Click="massDeleteBtn_Click"/>
+                </Grid>
+                <local:MessageListWPF x:Name="messagesList" Grid.Row="1"/>
+            </Grid>
+        </TabItem>
+        <TabItem x:Name="imagesTab" Header="Images">
+            <Grid RowDefinitions="Auto,*">
+                <StackPanel Orientation="Horizontal" Margin="6" Spacing="6">
+                    <Button x:Name="imagesPrevBtn" Content="&lt;" Click="imagesPrevBtn_Click"/>
+                    <Button x:Name="imagesNextBtn" Content="&gt;" Click="imagesNextBtn_Click"/>
+                    <TextBlock x:Name="imagesCountLb" Background="Transparent" VerticalAlignment="Center" DoubleTapped="imagesCountLb_DoubleClick"/>
+                </StackPanel>
+                <ScrollViewer Grid.Row="1">
+                    <WrapPanel x:Name="imagesPanel" Margin="3,0"/>
+                </ScrollViewer>
+            </Grid>
+        </TabItem>
+        <TabItem x:Name="serversTab" Header="Servers">
+            <Grid RowDefinitions="*,Auto">
+                <DataGrid x:Name="serversLv" IsReadOnly="True" SelectionMode="Single" CanUserResizeColumns="True" CanUserSortColumns="False" RowHeight="24">
+                    <DataGrid.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem x:Name="copyIdToolStripMenuItem" Header="Copy id" Click="copyIdToolStripMenuItem_Click"/>
+                            <MenuItem x:Name="copyInvitesToolStripMenuItem" Header="Copy invites" Click="copyInvitesToolStripMenuItem_Click"/>
+                        </ContextMenu>
+                    </DataGrid.ContextMenu>
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Date" Width="90" Binding="{ReflectionBinding [0]}"/>
+                        <DataGridTextColumn Header="Guild Id" Width="165" Binding="{ReflectionBinding [1]}"/>
+                        <DataGridTextColumn Header="Guild Name" Width="150" Binding="{ReflectionBinding [2]}"/>
+                        <DataGridTextColumn Header="Join Method" Width="115" Binding="{ReflectionBinding [3]}"/>
+                        <DataGridTextColumn Header="Join Context" Width="115" Binding="{ReflectionBinding [4]}"/>
+                        <DataGridTextColumn Header="Invites" Width="*" Binding="{ReflectionBinding [5]}"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+                <StackPanel x:Name="serversStatusStrip" Grid.Row="1" Orientation="Horizontal" Margin="6" Spacing="8" IsVisible="False">
+                    <TextBlock Text="Loading..." VerticalAlignment="Center"/>
+                    <ProgressBar x:Name="serversPb" Width="233" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Grid>
+        </TabItem>
+        <TabItem x:Name="dmsTab" Header="Direct Messages">
+            <forms:DmsListWPF x:Name="dmsList"/>
+        </TabItem>
+        <TabItem x:Name="settingsTab" Header="Settings">
+            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,*" ColumnSpacing="32" RowSpacing="8" Margin="10">
+                <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="16">
+                    <TextBlock Grid.ColumnSpan="2" Text="Which Discord instance to launch"/>
+                    <RadioButton x:Name="defaultRb" Grid.Row="1" Grid.Column="0" Content="Default" IsCheckedChanged="discordInstanceSettingsChange"/>
+                    <RadioButton x:Name="stableRb" Grid.Row="2" Grid.Column="0" Content="Stable" IsCheckedChanged="discordInstanceSettingsChange"/>
+                    <RadioButton x:Name="ptbRb" Grid.Row="3" Grid.Column="0" Content="PTB" IsCheckedChanged="discordInstanceSettingsChange"/>
+                    <RadioButton x:Name="canaryRb" Grid.Row="4" Grid.Column="0" Content="Canary" IsCheckedChanged="discordInstanceSettingsChange"/>
+                    <RadioButton x:Name="developmentRb" Grid.Row="5" Grid.Column="0" Content="Development" IsCheckedChanged="discordInstanceSettingsChange"/>
+                    <RadioButton x:Name="phoenixRb" Grid.Row="6" Grid.Column="0" Content="Phoenix" IsCheckedChanged="discordInstanceSettingsChange"/>
+                    <RadioButton x:Name="webStableRb" Grid.Row="2" Grid.Column="1" Content="Browser Stable" IsCheckedChanged="discordInstanceSettingsChange"/>
+                    <RadioButton x:Name="webPTBRb" Grid.Row="3" Grid.Column="1" Content="Browser PTB" IsCheckedChanged="discordInstanceSettingsChange"/>
+                    <RadioButton x:Name="webCanaryRb" Grid.Row="4" Grid.Column="1" Content="Browser Canary" IsCheckedChanged="discordInstanceSettingsChange"/>
+                </Grid>
+                <StackPanel Grid.Column="1" Spacing="6" MaxWidth="300" HorizontalAlignment="Stretch">
+                    <TextBlock Text="Tokens required to use some functions"/>
+                    <TextBlock Text="User token:"/>
+                    <TextBox x:Name="userTokenTb" TextChanged="userTokenTb_TextChanged"/>
+                    <TextBlock Text="Bot token:"/>
+                    <TextBox x:Name="botTokenTb" TextChanged="botTokenTb_TextChanged"/>
+                </StackPanel>
+                <CheckBox x:Name="checkForUpdatesCb" Grid.Row="1" Content="Check for updates" IsCheckedChanged="checkForUpdatesCb_CheckedChanged"/>
+                <TextBlock x:Name="repoLb" Grid.Row="2" Grid.Column="1" Text="Github Repo" Foreground="CornflowerBlue" TextDecorations="Underline" Cursor="Hand" HorizontalAlignment="Right" VerticalAlignment="Bottom" Tapped="repoLb_LinkClicked"/>
+            </Grid>
+        </TabItem>
+    </TabControl>
+</Window>

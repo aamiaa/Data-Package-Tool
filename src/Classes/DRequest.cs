@@ -233,7 +233,7 @@ namespace Data_Package_Tool.Classes
     }
     class DRequest
     {
-        public static HttpClient client = new HttpClient();
+        public static HttpClient client = new HttpClient(new SocketsHttpHandler { MaxConnectionsPerServer = 10 });
         public static async Task<DRequestResponse> RequestAsync(HttpMethod method, string url, Dictionary<string, string> headers = null, string bodyData = null, bool includeDefaultHeaders = true)
         {
             var request = new HttpRequestMessage(method, url);

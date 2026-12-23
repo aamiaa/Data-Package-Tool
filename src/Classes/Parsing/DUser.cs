@@ -1,9 +1,8 @@
-﻿using Data_Package_Tool.Helpers;
+﻿using Avalonia.Media.Imaging;
+using Data_Package_Tool.Helpers;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
-using System.Drawing;
-using System.Windows.Media.Imaging;
 
 namespace Data_Package_Tool.Classes.Parsing
 {
@@ -26,7 +25,7 @@ namespace Data_Package_Tool.Classes.Parsing
         [JsonProperty("notes")]
         public Dictionary<string, string> Notes { get; set; }
 
-        public BitmapImage AvatarImage { get; set; }
+        public Bitmap AvatarImage { get; set; }
         public bool IsPomelo
         {
             get => this.Discriminator == "0" || this.Discriminator == "0000" || this.Discriminator == null;
@@ -67,11 +66,6 @@ namespace Data_Package_Tool.Classes.Parsing
         }
 
         public Bitmap GetDefaultAvatarBitmap()
-        {
-            return Properties.Resources.ResourceManager.GetObject($"DefaultAvatar{this.DefaultAvatarId}") as Bitmap;
-        }
-
-        public BitmapImage GetDefaultAvatarBitmapImage()
         {
             return Discord.DefaultAvatars[DefaultAvatarId];
         }

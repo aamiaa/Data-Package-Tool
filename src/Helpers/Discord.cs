@@ -1,7 +1,6 @@
-﻿using Data_Package_Tool.Classes.Parsing;
+﻿using Avalonia.Media.Imaging;
+using Data_Package_Tool.Classes.Parsing;
 using Data_Package_Tool.Helpers;
-using Microsoft.VisualBasic;
-using Microsoft.VisualBasic.ApplicationServices;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
@@ -13,16 +12,14 @@ using System.Net;
 using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
-using System.Windows.Media.Imaging;
 
 namespace Data_Package_Tool.Classes
 {
     public static class Discord
     {
-        public static List<BitmapImage> DefaultAvatars = new List<BitmapImage>(); // It's necessary to reuse the same images to save ram
-        public static BitmapImage LoadingAnim;
+        public static List<Bitmap> DefaultAvatars = new List<Bitmap>(); // It's necessary to reuse the same images to save ram
 
-        public static Dictionary<string, BitmapImage> AttachmentsCache = new Dictionary<string, BitmapImage>();
+        public static Dictionary<string, Bitmap> AttachmentsCache = new Dictionary<string, Bitmap>();
 
         public static string UserToken;
         public static string BotToken;
@@ -161,12 +158,12 @@ namespace Data_Package_Tool.Classes
         {
             if (UserToken == null)
             {
-                Util.MsgBoxErr(Consts.MissingTokenError);
+                await Util.MsgBoxErr(Consts.MissingTokenError);
                 return false;
             }
             if (!ValidateToken(UserToken, Main.DataPackage.User.Id))
             {
-                Util.MsgBoxErr(Consts.InvalidTokenError);
+                await Util.MsgBoxErr(Consts.InvalidTokenError);
                 return false;
             }
 
@@ -196,18 +193,18 @@ namespace Data_Package_Tool.Classes
                         switch(errorCode)
                         {
                             case 50001:
-                                Util.MsgBoxErr("You don't have access to the channel of this message!");
+                                await Util.MsgBoxErr("You don't have access to the channel of this message!");
                                 break;
                             case 50083:
-                                Util.MsgBoxErr("This message is in an archived thread!");
+                                await Util.MsgBoxErr("This message is in an archived thread!");
                                 break;
                             default:
-                                Util.MsgBoxErr($"Discord error ({errorCode}): {errorMsg}");
+                                await Util.MsgBoxErr($"Discord error ({errorCode}): {errorMsg}");
                                 break;
                         }
                     } catch(JsonReaderException) // Non-json response = unknown error
                     {
-                        Util.MsgBoxErr($"Request error: {res.response.StatusCode}");
+                        await Util.MsgBoxErr($"Request error: {res.response.StatusCode}");
                     }
                     return false;
             }
@@ -217,12 +214,12 @@ namespace Data_Package_Tool.Classes
         {
             if(UserToken == null)
             {
-                Util.MsgBoxErr(Consts.MissingTokenError);
+                await Util.MsgBoxErr(Consts.MissingTokenError);
                 return false;
             }
             if (!ValidateToken(UserToken, Main.DataPackage.User.Id))
             {
-                Util.MsgBoxErr(Consts.InvalidTokenError);
+                await Util.MsgBoxErr(Consts.InvalidTokenError);
                 return false;
             }
 
@@ -245,13 +242,13 @@ namespace Data_Package_Tool.Classes
                 if(expectedChannelId != null && expectedChannelId != channelId)
                 {
 #if DEBUG
-                    var result = Util.MsgBoxWarn($"Discord didn't open your selected dm. You can still attempt to reopen it by sending a message in it.\n\nExpected channel id: {expectedChannelId}\nReceived channel id: {channelId}\nResponse:\n{response.body}\n\nWould you like to send a message in your selected dm?", "Warning", System.Windows.Forms.MessageBoxButtons.YesNoCancel);
+                    var result = await Util.MsgBoxWarn($"Discord didn't open your selected dm. You can still attempt to reopen it by sending a message in it.\n\nExpected channel id: {expectedChannelId}\nReceived channel id: {channelId}\nResponse:\n{response.body}\n\nWould you like to send a message in your selected dm?", "Warning", MessageBoxButtons.YesNoCancel);
 #else
-                    var result = Util.MsgBoxWarn("Discord didn't open your selected dm. You can still attempt to reopen it by sending a message in it.\n\nWould you like to send a message in your selected dm?", "Warning", System.Windows.Forms.MessageBoxButtons.YesNoCancel);
+                    var result = await Util.MsgBoxWarn("Discord didn't open your selected dm. You can still attempt to reopen it by sending a message in it.\n\nWould you like to send a message in your selected dm?", "Warning", MessageBoxButtons.YesNoCancel);
 #endif
-                    if (result == System.Windows.Forms.DialogResult.Yes)
+                    if (result == DialogResult.Yes)
                     {
-                        string msg = Interaction.InputBox("Enter message to send");
+                        string msg = await InputBox.Show("Enter message to send");
                         if (msg == "") return false;
 
                         var msgResponse = await DRequest.RequestAsync(HttpMethod.Post, $"https://discord.com/api/v9/channels/{expectedChannelId}/messages", new Dictionary<string, string>
@@ -267,7 +264,7 @@ namespace Data_Package_Tool.Classes
 
                         if(msgResponse.response.StatusCode != HttpStatusCode.OK)
                         {
-                            Util.MsgBoxErr($"Failed to send dm: {msgResponse.response.StatusCode} {msgResponse.body}");
+                            await Util.MsgBoxErr($"Failed to send dm: {msgResponse.response.StatusCode} {msgResponse.body}");
                             return false;
                         }
                     }
@@ -276,7 +273,7 @@ namespace Data_Package_Tool.Classes
             }
             else
             {
-                Util.MsgBoxErr($"Request error: {response.response.StatusCode} {response.body}");
+                await Util.MsgBoxErr($"Request error: {response.response.StatusCode} {response.body}");
                 return false;
             }
         }
@@ -289,12 +286,12 @@ namespace Data_Package_Tool.Classes
             }
             if(!ValidateToken(BotToken))
             {
-                Util.MsgBoxErr(Consts.InvalidBotTokenError);
+                await Util.MsgBoxErr(Consts.InvalidBotTokenError);
                 return false;
             }
             if(ValidateToken(BotToken, Main.DataPackage.User.Id))
             {
-                Util.MsgBoxErr(Consts.WrongTokenType);
+                await Util.MsgBoxErr(Consts.WrongTokenType);
                 return false;
             }
 
@@ -331,13 +328,13 @@ namespace Data_Package_Tool.Classes
                     }
                     else
                     {
-                        Util.MsgBoxErr($"Failed to refresh attachments: status code {res.response.StatusCode} - {res.body}");
+                        await Util.MsgBoxErr($"Failed to refresh attachments: status code {res.response.StatusCode} - {res.body}");
                         return false;
                     }
                 }
             } catch(Exception ex)
             {
-                Util.MsgBoxErr($"Failed to refresh attachments: {ex}");
+                await Util.MsgBoxErr($"Failed to refresh attachments: {ex}");
                 return false;
             }
 

@@ -1,4 +1,5 @@
-﻿using Data_Package_Tool.Classes.Parsing;
+﻿using Avalonia.Media.Imaging;
+using Data_Package_Tool.Classes.Parsing;
 using Data_Package_Tool.Helpers;
 using System;
 using System.Collections.Generic;
@@ -8,8 +9,6 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Text.RegularExpressions;
-using System.Windows.Media.Imaging;
-using System.Windows.Threading;
 
 namespace Data_Package_Tool.Classes
 {
@@ -268,11 +267,6 @@ namespace Data_Package_Tool.Classes
                     }
                 }
 
-                if (User.AvatarHash == null)
-                {
-                    this.User.GetDefaultAvatarBitmap().Save(this.Avatar, System.Drawing.Imaging.ImageFormat.Png);
-                }
-
                 var channelNamesMap = new Dictionary<string, string>();
                 using (var r = new StreamReader(messagesFile.Open()))
                 {
@@ -378,7 +372,6 @@ namespace Data_Package_Tool.Classes
                     {
                         using (var s = entry.Open())
                         {
-                            // Can't create BitmapImage here because it can only be accessed from the thread it was created in
                             s.CopyTo(this.Avatar);
                             this.Avatar.Position = 0;
                         }
@@ -391,17 +384,7 @@ namespace Data_Package_Tool.Classes
                 }
             }
 
-            Dispatcher.CurrentDispatcher.Invoke(() =>
-            {
-                var avImg = new BitmapImage();
-                avImg.BeginInit();
-                avImg.StreamSource = this.Avatar;
-                avImg.CacheOption = BitmapCacheOption.OnLoad;
-                avImg.EndInit();
-                avImg.Freeze();
-
-                this.User.AvatarImage = avImg;
-            });
+            this.User.AvatarImage = this.Avatar.Length > 0 ? new Bitmap(this.Avatar) : this.User.GetDefaultAvatarBitmap();
 
             this.ImageAttachments = this.ImageAttachments.OrderByDescending(o => Int64.Parse(o.Message.Id)).ToList();
             this.UsesUnsignedCDNLinks = ImageAttachments.Count > 0 && !ImageAttachments[0].IsSigned;

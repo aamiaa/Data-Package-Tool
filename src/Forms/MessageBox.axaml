@@ -1,0 +1,15 @@
+﻿<Window x:Class="Data_Package_Tool.MessageBox"
+        xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        MinWidth="250" MaxWidth="600"
+        SizeToContent="WidthAndHeight"
+        CanResize="False"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner">
+    <StackPanel Margin="16" Spacing="16">
+        <ScrollViewer MaxHeight="400">
+            <SelectableTextBlock x:Name="messageLb" TextWrapping="Wrap"/>
+        </ScrollViewer>
+        <StackPanel x:Name="buttonsPanel" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8"/>
+    </StackPanel>
+</Window>

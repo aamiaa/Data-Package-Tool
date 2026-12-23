@@ -1,0 +1,18 @@
+﻿<Window x:Class="Data_Package_Tool.MassDeletePrompt"
+        xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Mass Delete Prompt"
+        Width="414"
+        SizeToContent="Height"
+        CanResize="False"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner">
+    <StackPanel Margin="14" Spacing="12">
+        <TextBlock TextWrapping="Wrap" Text="This will start deleting all messages currently displayed in search results from Discord.&#10;Note that this counts as self-botting, which is against Discord's Terms of Service, and might get your account banned."/>
+        <StackPanel HorizontalAlignment="Left">
+            <TextBlock x:Name="delayLb" Text="Delete delay: 2000ms"/>
+            <Slider x:Name="delayTb" Width="180" Minimum="1" Maximum="100" Value="20" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="delayTb_Scroll"/>
+        </StackPanel>
+        <Button x:Name="startBtn" Content="Start" MinWidth="75" HorizontalAlignment="Center" HorizontalContentAlignment="Center" IsDefault="True" Click="startBtn_Click"/>
+    </StackPanel>
+</Window>
