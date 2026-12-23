@@ -59,6 +59,16 @@ namespace Data_Package_Tool.Forms
             InitializeComponent();
         }
 
+        protected override void OnDataContextChanged(EventArgs e)
+        {
+            base.OnDataContextChanged(e);
+
+            if (this.DataContext is DmsListEntry entry)
+            {
+                _ = entry.LoadAvatarAsync();
+            }
+        }
+
         private async Task<DUser> FetchUserFromChannel(string channelId)
         {
             if (Discord.UserToken == null)
@@ -144,7 +154,8 @@ namespace Data_Package_Tool.Forms
                 DataContext.Username = recipient.Tag;
                 if (recipient.AvatarHash != null)
                 {
-                    _ = DataContext.LoadAvatarAsync(recipient.AvatarURL);
+                    DataContext.AvatarURL = recipient.AvatarURL;
+                    _ = DataContext.LoadAvatarAsync();
                 } else
                 {
                     DataContext.Avatar = new DUser() { Id = recipient.Id, Discriminator = "0" }.GetDefaultAvatarBitmap();

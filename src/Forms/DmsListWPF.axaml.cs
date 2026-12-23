@@ -66,8 +66,14 @@ namespace Data_Package_Tool.Forms
                     NotifyPropertyChanged();
                 }
             }
-            public async Task LoadAvatarAsync(string url)
+            public string AvatarURL { get; set; }
+            public async Task LoadAvatarAsync()
             {
+                if (this.AvatarURL == null) return;
+
+                string url = this.AvatarURL;
+                this.AvatarURL = null;
+
                 try
                 {
                     this.Avatar = await Util.DownloadImageAsync(url);
@@ -147,24 +153,19 @@ namespace Data_Package_Tool.Forms
                     }
                 }
 
-                var entry = new DmsListEntry
+                DirectMessages.Add(new DmsListEntry
                 {
                     UserId = isDeletedUser ? "???" : recipientId,
                     ChannelId = channel.Id,
                     Username = isDeletedUser ? "(Deleted User)" : recipientUser != null ? recipientUser.Tag : "(Unknown User)",
                     Avatar = avatar,
+                    AvatarURL = recipientUser?.AvatarHash != null ? recipientUser.AvatarURL : null,
                     Date = Discord.SnowflakeToTimestap(channel.Id).ToShortDateString(),
                     MessagesCount = channel.Messages.Count,
                     Note = user.Notes.ContainsKey(recipientId) ? user.Notes[recipientId] : "",
                     CanFetch = true,
                     UnknownId = isDeletedUser
-                };
-                DirectMessages.Add(entry);
-
-                if (recipientUser != null && recipientUser.AvatarHash != null)
-                {
-                    _ = entry.LoadAvatarAsync(recipientUser.AvatarURL);
-                }
+                });
             }
         }
 
